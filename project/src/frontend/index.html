@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Traffic Core — База знаний (RDF/OWL/SHACL)</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'" />
+  <link rel="stylesheet" href="/static/styles.css" />
+  <script src="/static/vendor/cytoscape.min.js"></script>
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-mark">TC</div>
+      <div>
+        <div class="brand-title">Traffic Core (Navigation MAS)</div>
+        <div class="brand-sub" id="health-summary">База знаний RDF/OWL/SHACL · 70 000 агентов (Казань)</div>
+      </div>
+    </div>
+
+    <nav class="nav-tabs" id="main-tabs">
+      <button class="nav-tab active" data-screen="sn">◈ Семантическая сеть</button>
+      <button class="nav-tab" data-screen="frames">⊞ Фреймы</button>
+      <button class="nav-tab" data-screen="scenarios">▶ Сценарии</button>
+      <button class="nav-tab" data-screen="rules">λ Правила и вывод</button>
+    </nav>
+
+    <div class="header-actions">
+      <span class="loading-pill" id="global-loader"><span class="spinner"></span><span>Загрузка…</span></span>
+      <button class="btn btn-sm" id="btn-reload-kb">↻ Перезагрузить БЗ</button>
+      <button class="btn btn-sm btn-primary" id="btn-toggle-drawer">≡ Что изменилось</button>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <main class="app-main">
+      <!-- ============================================================ -->
+      <!-- ЭКРАН 1: СЕМАНТИЧЕСКАЯ СЕТЬ                                  -->
+      <!-- ============================================================ -->
+      <section class="screen active" id="screen-sn">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Семантическая сеть предметной области</h2>
+              <p class="panel-subtitle">Фильтрация по группам и отношениям, карточка понятия с наследованием isA, поиск пути BFS/DFS, SPARQL</p>
+            </div>
+            <div class="toolbar">
+              <button class="btn btn-sm btn-primary" id="btn-sn-add-concept">+ Понятие</button>
+              <button class="btn btn-sm" id="btn-sn-add-relation">+ Связь</button>
+              <button class="btn btn-sm" id="btn-sn-validate">Проверить сеть</button>
+            </div>
+          </div>
+
+          <div class="toolbar" style="margin-bottom: 10px;">
+            <div class="field" style="flex: 1 1 260px;">
+              <label for="sn-search">Поиск понятия</label>
+              <input type="text" id="sn-search" placeholder="Введите название или qname (например, Вардроп, CCH, прогон)…" />
+            </div>
+            <div class="field" style="flex: 2 1 360px;">
+              <label>Группы понятий</label>
+              <div class="chip-group" id="sn-group-chips"></div>
+            </div>
+            <button class="btn btn-sm" id="btn-sn-reset-filters">↻ Сбросить фильтры</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <!-- Граф семантической сети -->
+          <div class="graph-wrapper" id="sn-graph-wrapper">
+            <div class="graph-toolbar">
+              <div class="graph-legend" id="sn-legend"></div>
+              <div class="toolbar">
+                <button class="btn btn-sm" id="sn-zoom-in">+</button>
+                <button class="btn btn-sm" id="sn-zoom-out">−</button>
+                <button class="btn btn-sm" id="sn-fit">Вписать</button>
+                <button class="btn btn-sm" id="sn-relayout">Перестроить</button>
+                <button class="btn btn-sm btn-primary" id="sn-fullscreen">На весь экран</button>
+              </div>
+            </div>
+            <div class="graph-canvas" id="cy-sn"></div>
+          </div>
+
+          <!-- Правая колонка экрана 1: карточка, поиск пути, SPARQL, валидация -->
+          <div class="panel">
+            <div class="subtabs" id="sn-subtabs">
+              <button class="subtab active" data-subtab="sn-card">Карточка понятия</button>
+              <button class="subtab" data-subtab="sn-path">Путь BFS/DFS</button>
+              <button class="subtab" data-subtab="sn-sparql">SPARQL</button>
+              <button class="subtab" data-subtab="sn-val">Проверка сети</button>
+            </div>
+
+            <div id="sn-tab-card">
+              <div class="muted-empty">Кликните на узел графа, чтобы открыть карточку понятия с собственными и унаследованными по isA связями.</div>
+            </div>
+
+            <div id="sn-tab-path" style="display: none;">
+              <div class="field" style="margin-bottom: 8px;">
+                <label for="sn-path-start">Начальное понятие</label>
+                <select id="sn-path-start"></select>
+              </div>
+              <div class="field" style="margin-bottom: 8px;">
+                <label for="sn-path-end">Конечное понятие</label>
+                <select id="sn-path-end"></select>
+              </div>
+              <div class="toolbar" style="margin-bottom: 10px;">
+                <div class="field" style="flex: 1;">
+                  <label for="sn-path-algo">Алгоритм</label>
+                  <select id="sn-path-algo">
+                    <option value="bfs">BFS (кратчайший путь)</option>
+                    <option value="dfs">DFS (поиск в глубину)</option>
+                  </select>
+                </div>
+                <label style="display: flex; align-items: center; gap: 6px; padding-bottom: 6px;">
+                  <input type="checkbox" id="sn-path-directed" />
+                  <span>Ориентированный</span>
+                </label>
+                <button class="btn btn-primary" id="btn-sn-find-path">Найти путь</button>
+              </div>
+              <div id="sn-path-result"></div>
+            </div>
+
+            <div id="sn-tab-sparql" style="display: none;">
+              <div class="field" style="margin-bottom: 8px;">
+                <label for="sn-sparql-query">SPARQL SELECT по semantic_net</label>
+                <textarea id="sn-sparql-query" class="code-area">PREFIX sn: &lt;http://example.org/traffic-core/sn#&gt;
+PREFIX rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt;
+SELECT ?concept ?label ?group WHERE {
+  ?concept a sn:Concept ;
+           rdfs:label ?label ;
+           sn:inGroup ?group .
+} LIMIT 25</textarea>
+              </div>
+              <button class="btn btn-primary btn-sm" id="btn-sn-run-sparql" style="margin-bottom: 10px;">Выполнить SPARQL</button>
+              <div id="sn-sparql-result"></div>
+            </div>
+
+            <div id="sn-tab-val" style="display: none;">
+              <div id="sn-val-result" class="muted-empty">Нажмите «Проверить сеть», чтобы проверить ацикличность isA, домен/область отношений и связность.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- ЭКРАН 2: ФРЕЙМЫ                                              -->
+      <!-- ============================================================ -->
+      <section class="screen" id="screen-frames">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Фреймовая модель (OWL 2 RL + SHACL + демоны)</h2>
+              <p class="panel-subtitle">Иерархия классов-прототипов AKO, интерактивные карточки экземпляров, наследование слотов U/S/R/O, редактирование и валидация</p>
+            </div>
+            <div class="toolbar">
+              <button class="btn btn-sm btn-primary" id="btn-frame-add-instance">+ Экземпляр</button>
+              <button class="btn btn-sm" id="btn-frame-add-prototype">+ Прототип AKO</button>
+              <button class="btn btn-sm" id="btn-frame-validate">Проверить SHACL</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-frames">
+          <!-- Левая колонка: классы и карточки экземпляров -->
+          <div class="panel">
+            <div class="subtabs" id="frames-list-tabs">
+              <button class="subtab active" data-list="instances">Экземпляры</button>
+              <button class="subtab" data-list="classes">Классы (AKO)</button>
+            </div>
+
+            <div class="field" style="margin-bottom: 10px;">
+              <label for="frames-class-filter">Фильтр по классу</label>
+              <select id="frames-class-filter"></select>
+            </div>
+
+            <div class="field" style="margin-bottom: 10px;">
+              <label for="frames-search">Поиск по названию или qname</label>
+              <div class="toolbar" style="gap: 6px; flex-wrap: nowrap;">
+                <input type="text" id="frames-search" placeholder="Например, Run_70k, CCH, Defect…" style="flex: 1;" />
+                <button class="btn btn-sm" id="btn-frames-reset-filters" title="Сбросить фильтры">↻</button>
+              </div>
+            </div>
+
+            <div class="entity-list" id="frames-instances-list"></div>
+            <div class="entity-list" id="frames-classes-list" style="display: none;"></div>
+          </div>
+
+          <!-- Правая часть: граф фреймов + карточка выбранного фрейма -->
+          <div style="display: flex; flex-direction: column; gap: 14px; min-width: 0;">
+            <div class="graph-wrapper" id="frames-graph-wrapper">
+              <div class="graph-toolbar">
+                <div class="graph-legend">
+                  <span><span class="legend-dot" style="background:#4f46e5"></span>Класс-прототип (AKO)</span>
+                  <span><span class="legend-dot" style="background:#2563eb"></span>Экземпляр</span>
+                  <span><span class="legend-dot" style="background:#059669"></span>Выведенный тип (owlrl)</span>
+                </div>
+                <div class="toolbar">
+                  <button class="btn btn-sm btn-primary" id="frames-scope-classes">Классы и выбранный кластер</button>
+                  <button class="btn btn-sm" id="frames-scope-all">Все узлы (кластеры)</button>
+                  <button class="btn btn-sm" id="frames-zoom-in">+</button>
+                  <button class="btn btn-sm" id="frames-zoom-out">−</button>
+                  <button class="btn btn-sm" id="frames-fit">Вписать</button>
+                  <button class="btn btn-sm" id="frames-relayout">Перестроить</button>
+                  <button class="btn btn-sm" id="frames-fullscreen">На весь экран</button>
+                </div>
+              </div>
+              <div class="graph-canvas" id="cy-frames"></div>
+            </div>
+
+            <div class="panel">
+              <div class="subtabs" id="frames-detail-tabs">
+                <button class="subtab active" data-subtab="frame-card">Карточка фрейма</button>
+                <button class="subtab" data-subtab="frame-shacl">Валидация SHACL</button>
+                <button class="subtab" data-subtab="frame-sparql">SPARQL (фреймы)</button>
+              </div>
+
+              <div id="frame-tab-card">
+                <div class="muted-empty">Выберите класс или экземпляр слева (или кликните на узел графа), чтобы посмотреть слоты, наследование U/S/R/O и отредактировать значения.</div>
+              </div>
+
+              <div id="frame-tab-shacl" style="display: none;">
+                <div id="frame-shacl-result" class="muted-empty">Нажмите «Проверить SHACL» для полной валидации графа фреймов и поиска расхождений с семантической сетью.</div>
+              </div>
+
+              <div id="frame-tab-sparql" style="display: none;">
+                <div class="field" style="margin-bottom: 8px;">
+                  <label for="frame-sparql-query">SPARQL SELECT по frames</label>
+                  <textarea id="frame-sparql-query" class="code-area">PREFIX ex: &lt;http://example.org/traffic-core#&gt;
+PREFIX rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt;
+SELECT ?run ?label ?finished ?verdict WHERE {
+  ?run a ex:SimulationRun ;
+       rdfs:label ?label .
+  OPTIONAL { ?run ex:finishedCount ?finished . }
+  OPTIONAL { ?run ex:auditVerdict ?verdict . }
+} LIMIT 25</textarea>
+                </div>
+                <button class="btn btn-primary btn-sm" id="btn-frame-run-sparql" style="margin-bottom: 10px;">Выполнить SPARQL</button>
+                <div id="frame-sparql-result"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- ЭКРАН 3: СЦЕНАРИИ                                            -->
+      <!-- ============================================================ -->
+      <section class="screen" id="screen-scenarios">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Фреймы-сценарии (пошаговое исполнение и ветвление)</h2>
+              <p class="panel-subtitle">Выбор сценария и прогона SimulationRun, ветвление по сработавшим продукционным правилам, нетипичная сцена и журнал шагов</p>
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <div class="field" style="flex: 1 1 260px;">
+              <label for="sc-select">Сценарий</label>
+              <select id="sc-select"></select>
+            </div>
+            <div class="field" style="flex: 1 1 260px;">
+              <label for="sc-run-select">Прогон (SimulationRun)</label>
+              <select id="sc-run-select"></select>
+            </div>
+            <button class="btn btn-primary" id="btn-sc-start">Запустить</button>
+            <button class="btn btn-success" id="btn-sc-step">Следующий шаг</button>
+            <button class="btn" id="btn-sc-run-all">До конца</button>
+            <button class="btn" id="btn-sc-reset">Сброс</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="graph-wrapper" id="sc-graph-wrapper">
+            <div class="graph-toolbar">
+              <div class="graph-legend">
+                <span><span class="legend-dot" style="background:#2563eb"></span>Текущая сцена</span>
+                <span><span class="legend-dot" style="background:#059669"></span>Пройдена</span>
+                <span><span class="legend-dot" style="background:#d97706"></span>Нетипичная сцена</span>
+              </div>
+              <div class="toolbar">
+                <button class="btn btn-sm" id="sc-fit">Вписать</button>
+                <button class="btn btn-sm btn-primary" id="sc-fullscreen">На весь экран</button>
+              </div>
+            </div>
+            <div class="graph-canvas" id="cy-scenarios"></div>
+          </div>
+
+          <div class="panel">
+            <h3 class="panel-title" style="margin-bottom: 10px;">Текущее состояние и журнал шагов</h3>
+            <div id="sc-dialog-box" style="display: none; margin-bottom: 12px; padding: 10px; background: var(--warning-soft); border: 1px solid #fde68a; border-radius: 8px;">
+              <div id="sc-dialog-prompt" style="font-weight: 600; margin-bottom: 6px;"></div>
+              <div class="toolbar">
+                <input type="text" id="sc-dialog-input" placeholder="Введите ответ для слота сценария…" style="flex: 1;" />
+                <button class="btn btn-primary btn-sm" id="btn-sc-dialog-submit">Ответить и шагнуть</button>
+              </div>
+            </div>
+            <div id="sc-state-box" class="muted-empty">Выберите сценарий и прогон, затем нажмите «Запустить».</div>
+            <div id="sc-log-box" style="margin-top: 12px;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- ЭКРАН 4: ПРАВИЛА И ВЫВОД                                     -->
+      <!-- ============================================================ -->
+      <section class="screen" id="screen-rules">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Продукционные правила и механизм вывода</h2>
+              <p class="panel-subtitle">Прямой вывод с приоритетами, обратный вывод по цели, объяснение «как получено?» и редактор SPARQL Update правил</p>
+            </div>
+            <div class="toolbar">
+              <button class="btn btn-primary" id="btn-rules-forward">Запустить прямой вывод</button>
+              <button class="btn" id="btn-rules-new">+ Новое правило</button>
+              <button class="btn" id="btn-rules-export">Экспорт трассы</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-equal">
+          <div class="panel">
+            <h3 class="panel-title" style="margin-bottom: 10px;">База правил (<span id="rules-count">0</span>)</h3>
+            <div class="entity-list" id="rules-list" style="max-height: 620px;"></div>
+          </div>
+
+          <div class="panel">
+            <div class="subtabs" id="rules-subtabs">
+              <button class="subtab active" data-subtab="rules-trace">Трасса вывода</button>
+              <button class="subtab" data-subtab="rules-backward">Обратный вывод</button>
+              <button class="subtab" data-subtab="rules-explain">Объяснение факта</button>
+            </div>
+
+            <div id="rules-tab-trace">
+              <div id="rules-trace-box" class="muted-empty">Нажмите «Запустить прямой вывод», чтобы увидеть сработавшие правила, конфликты и выведенные заключения.</div>
+            </div>
+
+            <div id="rules-tab-backward" style="display: none;">
+              <div class="field" style="margin-bottom: 8px;">
+                <label for="bw-subject">Субъект (экземпляр, например ex:Run_70k_SO)</label>
+                <input type="text" id="bw-subject" value="ex:Run_70k_SO" />
+              </div>
+              <div class="field" style="margin-bottom: 8px;">
+                <label for="bw-predicate">Предикат цели (например ex:auditVerdict)</label>
+                <input type="text" id="bw-predicate" value="ex:auditVerdict" />
+              </div>
+              <div class="field" style="margin-bottom: 10px;">
+                <label for="bw-target">Ожидаемое значение (необязательно)</label>
+                <input type="text" id="bw-target" placeholder="Оставьте пустым для любого значения" />
+              </div>
+              <button class="btn btn-primary btn-sm" id="btn-run-backward" style="margin-bottom: 10px;">Доказать цель</button>
+              <div id="bw-result"></div>
+            </div>
+
+            <div id="rules-tab-explain" style="display: none;">
+              <div class="field" style="margin-bottom: 8px;">
+                <label for="ex-subject">Субъект (например ex:Run_70k_SO)</label>
+                <input type="text" id="ex-subject" value="ex:Run_70k_SO" />
+              </div>
+              <div class="field" style="margin-bottom: 8px;">
+                <label for="ex-predicate">Предикат (например ex:auditVerdict)</label>
+                <input type="text" id="ex-predicate" value="ex:auditVerdict" />
+              </div>
+              <div class="field" style="margin-bottom: 10px;">
+                <label for="ex-value">Значение (необязательно)</label>
+                <input type="text" id="ex-value" placeholder="Оставьте пустым для всех значений" />
+              </div>
+              <button class="btn btn-primary btn-sm" id="btn-run-explain" style="margin-bottom: 10px;">Как получено?</button>
+              <div id="ex-result"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Сквозная правая панель «Что изменилось» -->
+    <aside class="changes-drawer" id="changes-drawer">
+      <div class="drawer-header">
+        <span class="drawer-title">Что изменилось</span>
+        <div class="toolbar" style="gap: 4px;">
+          <button class="btn btn-sm" id="btn-reset-manual" title="Откатить все ручные правки к эталону">↻ Сбросить ручные правки</button>
+          <button class="btn btn-ghost btn-sm" id="btn-close-drawer">✕</button>
+        </div>
+      </div>
+      <div class="drawer-body" id="changes-drawer-body">
+        <div class="muted-empty">Выполните любое изменение БЗ или запуск вывода — здесь появятся diff триплетов, статус SHACL, ризонер owlrl, демоны и журнал аудита.</div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Универсальное модальное окно -->
+  <div class="modal-backdrop" id="modal-backdrop">
+    <div class="modal-card">
+      <div class="panel-header" style="margin-bottom: 0;">
+        <h3 class="panel-title" id="modal-title">Действие</h3>
+        <button class="btn btn-ghost btn-sm" id="modal-close">✕</button>
+      </div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toast-container"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
