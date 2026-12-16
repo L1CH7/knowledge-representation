@@ -1,0 +1,793 @@
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix sn: <http://traffic-core.bmstu.ru/sn#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+sn:Concept a rdfs:Class ;
+    rdfs:label "Понятие семантической сети"@ru .
+
+sn:ConceptGroup a rdfs:Class ;
+    rdfs:label "Группа понятий"@ru .
+
+sn:RelationType a rdfs:Class ;
+    rdfs:label "Тип отношения словаря"@ru .
+
+sn:CchElimTreeRouter a sn:Concept ;
+    rdfs:label "CchElimTreeRouter"@ru ;
+    sn:automates sn:DynamicRoutingProcess ;
+    sn:inGroup sn:GroupSystemModule ;
+    sn:influences sn:MetricAvgTPS ;
+    sn:isA sn:DynamicRouter ;
+    sn:partOf sn:DecisionEngine ;
+    rdfs:comment "Иерархический маршрутизатор CCH (QueryCompressedPath + PopNextHop, 11.16 мкс)."@ru ;
+    skos:hiddenLabel "CCH, TD-CCH, MLD-SIMD, ALT" .
+
+sn:CoffmanDeadlockConditions a sn:Concept ;
+    rdfs:label "Четыре условия клинча Коффмана в мезоскопической сети"@ru ;
+    sn:inGroup sn:GroupRuleConstraint ;
+    sn:regulates sn:DeadlockResolutionProcess ;
+    rdfs:comment "Взаимное исключение (storage_cap_e), удержание с ожиданием (FIFO), неперераспределяемость (teleports=0) и круговое ожидание (AND по держателям SCC)."@ru ;
+    skos:hiddenLabel "Mutual Exclusion, Hold and Wait, No Preemption, Circular Wait" .
+
+sn:DataProcessor a sn:Concept ;
+    rdfs:label "DataProcessor"@ru ;
+    sn:automates sn:InvariantAuditProcess ;
+    sn:inGroup sn:GroupSystemModule ;
+    sn:isA sn:SoftwareComponent ;
+    sn:partOf sn:TrafficCoreSystem ;
+    rdfs:comment "Модуль предобработки графа Казани и агрегации отчётов экспериментов."@ru .
+
+sn:DeadlockMitigationSystem a sn:Concept ;
+    rdfs:label "DeadlockMitigationSystem"@ru ;
+    sn:automates sn:DeadlockResolutionProcess ;
+    sn:inGroup sn:GroupSystemModule ;
+    sn:influences sn:MetricCongestion,
+        sn:MetricSafetyCounters ;
+    sn:isA sn:CoreEngineModule ;
+    sn:partOf sn:TrafficEngine ;
+    rdfs:comment "Подсистема предотвращения и разрешения блокировок на базе StrictCapDetector."@ru ;
+    skos:hiddenLabel "CAP, PIBT, PIBT-v5, StrictCapDetector" .
+
+sn:DirectedRoadSegment a sn:Concept ;
+    rdfs:label "Направленный дорожный сегмент"@ru ;
+    sn:inGroup sn:GroupPhysicalObject ;
+    sn:isA sn:RoadNetworkElement ;
+    sn:locatedIn sn:KazanPolygon ;
+    sn:partOf sn:KazanPolygon ;
+    rdfs:comment "Один из 160 689 направленных участков дороги с параметрами Akçelik VDF=6."@ru .
+
+sn:EvidenceGateConcept a sn:Concept ;
+    rdfs:label "Критерий приёмки прогона"@ru ;
+    sn:inGroup sn:GroupRuleConstraint ;
+    sn:regulates sn:InvariantAuditProcess ;
+    rdfs:comment "Формальные ворота приёмки: Gate 0 (FieldOnly), Gate 1 (Инварианты), Gate 2 (Малый стенд L=U), Gate 3 (Казань 70k R-D-3)."@ru ;
+    skos:hiddenLabel "EvidenceGate, Gate_0..Gate_3" .
+
+sn:ExperimentExecutionEvent a sn:Concept ;
+    rdfs:label "Событие проведения суточного эксперимента Казани"@ru ;
+    sn:eventModule sn:PolicySuiteRunner,
+        sn:TrafficEngine ;
+    sn:eventObject sn:ExperimentReport,
+        sn:KazanDemandTape,
+        sn:RoutingPolicyConfig ;
+    sn:eventParticipant sn:ExperimentAuditor,
+        sn:TrafficResearcher ;
+    sn:inGroup sn:GroupProcess ;
+    sn:isNaryEvent true ;
+    rdfs:comment "N-арное событие, связывающее исследователя, политику маршрутизации, ленту спроса, движок TrafficEngine и итоговый отчёт."@ru .
+
+sn:Gateway a sn:Concept ;
+    rdfs:label "Gateway"@ru ;
+    sn:automates sn:VisualizationProcess ;
+    sn:inGroup sn:GroupSystemModule ;
+    sn:isA sn:SoftwareComponent ;
+    sn:partOf sn:TrafficCoreSystem ;
+    rdfs:comment "Шлюз обмена данными и потоковой телеметрии между ядром и клиентом."@ru .
+
+sn:H3Zone a sn:Concept ;
+    rdfs:label "H3-ячейка (~400 м)"@ru ;
+    sn:inGroup sn:GroupPhysicalObject ;
+    sn:isA sn:SpatialZone ;
+    sn:locatedIn sn:KazanPolygon ;
+    sn:partOf sn:KazanPolygon ;
+    rdfs:comment "Одна из 670 гексагональных зон H3 внутри Казани, загружаемых через load_h3_zones."@ru .
+
+sn:KinematicsSystem a sn:Concept ;
+    rdfs:label "KinematicsSystem"@ru ;
+    sn:automates sn:DeadlockResolutionProcess ;
+    sn:inGroup sn:GroupSystemModule ;
+    sn:isA sn:CoreEngineModule ;
+    sn:partOf sn:TrafficEngine ;
+    rdfs:comment "Подсистема кинематики и продвижения агентов по алгоритму PIBT (StepStrictPriorityRoundV2)."@ru ;
+    skos:hiddenLabel "Brick1, TRAFFIC_BRICK1_PHYSICS, LANE_PHYSICS, PIBT, PIBT-v5" .
+
+sn:ModelAssumption a sn:Concept ;
+    rdfs:label "Зона допущений модели"@ru ;
+    sn:inGroup sn:GroupRuleConstraint ;
+    sn:regulates sn:SimulationRunProcess ;
+    rdfs:comment "Границы применимости: отсутствие светофорных фаз (headway=1.8 с), синтетический спрос OSM, MCF без FIFO, атомарное ε-Nash."@ru .
+
+sn:OracleRouter a sn:Concept ;
+    rdfs:label "OracleRouter"@ru ;
+    sn:automates sn:DynamicRoutingProcess ;
+    sn:inGroup sn:GroupSystemModule ;
+    sn:isA sn:DynamicRouter ;
+    sn:partOf sn:DecisionEngine ;
+    rdfs:comment "Эталонный маршрутизатор-оракул для калибровки и аудита политик."@ru .
+
+sn:PerformanceOptimization a sn:Concept ;
+    rdfs:label "Оптимизация вычислительного ядра и памяти"@ru ;
+    sn:inGroup sn:GroupProcess ;
+    sn:precedes sn:SimulationRunProcess ;
+    sn:servesGoal sn:PerformanceGoal ;
+    rdfs:comment "Ускорение маршрутизации (CCH 11.16 мкс, 178.27x к ALT), ядра симулятора (3.5x), MCF-LP (>150x) и сборок fast2..fast12 (до 14.22 TPS)."@ru ;
+    skos:hiddenLabel "fast2..fast12, sim-core-opt, CCH" .
+
+sn:PibtMesoscopicAdaptation a sn:Concept ;
+    rdfs:label "Адаптация PIBT к 1D-мезоскопике (отличие от MAPF Окумуры)"@ru ;
+    sn:inGroup sn:GroupSystemModule ;
+    sn:isA sn:DeadlockResolutionMechanism ;
+    rdfs:comment "Многоместные сегменты storage_cap_e>=1 с FIFO и spillback S1, направленный уступ GuidedPibtYieldOnS1, кэш pibt_fail_cache (30 с) и связка с Max-Pressure Merge."@ru ;
+    skos:hiddenLabel "StepStrictPriorityRoundV2, GuidedPibtYieldOnS1, pibt_fail_cache" .
+
+sn:QtClient a sn:Concept ;
+    rdfs:label "QtClient"@ru ;
+    sn:automates sn:VisualizationProcess ;
+    sn:inGroup sn:GroupSystemModule ;
+    sn:isA sn:SoftwareComponent ;
+    sn:partOf sn:TrafficCoreSystem ;
+    rdfs:comment "Настольный графический клиент визуализации дорожной сети и динамики потоков."@ru .
+
+sn:RoadTransition a sn:Concept ;
+    rdfs:label "Дорожный переход (манёвр)"@ru ;
+    sn:inGroup sn:GroupPhysicalObject ;
+    sn:isA sn:RoadNetworkElement ;
+    sn:partOf sn:KazanPolygon ;
+    rdfs:comment "Один из 444 626 допустимых переходов между смежными сегментами."@ru .
+
+sn:RuleBenchmarkComparison a sn:Concept ;
+    rdfs:label "Регламент сравнения с 24h Lagrangian MCF (K=64)"@ru ;
+    sn:constrains sn:MetricTTT ;
+    sn:inGroup sn:GroupRuleConstraint ;
+    sn:regulates sn:PolicySuiteComparison ;
+    rdfs:comment "Оценка эффективности политики HYP_MODE=2 относительно online_UE, Super-3277 v5, TD-ALT и потолка 2 588 351 поездок/сут."@ru .
+
+sn:RuleCongestionThresholds a sn:Concept ;
+    rdfs:label "Нормативы заторов и деградации потока"@ru ;
+    sn:constrains sn:MetricCongestion ;
+    sn:inGroup sn:GroupRuleConstraint ;
+    sn:regulates sn:DeadlockResolutionProcess ;
+    rdfs:comment "Пороговые значения scc, spillback, hit_jam_rate и OD-TTI для диагностики перегрузки сети."@ru .
+
+sn:RulePigouTaxPolicy a sn:Concept ;
+    rdfs:label "Регламент налога Пигу (TRAFFIC_B3_PIGOU_MULT / HYP_MODE=2)"@ru ;
+    sn:constrains sn:MetricWardropGap ;
+    sn:inGroup sn:GroupRuleConstraint ;
+    sn:regulates sn:DynamicRoutingProcess ;
+    rdfs:comment "Политика online_UE использует PIGOU=0 (UE), политика HYP_MODE=2 использует гиперболический налог Пигу (PIGOU=1, SO) с CCH."@ru .
+
+sn:RuleRamHeadroom a sn:Concept ;
+    rdfs:label "Регламент запаса оперативной памяти ОС"@ru ;
+    sn:constrains sn:MetricAvgTPS ;
+    sn:inGroup sn:GroupRuleConstraint ;
+    sn:regulates sn:SimulationRunProcess ;
+    rdfs:comment "Потребление RAM не должно исчерпывать системный запас ОС при пуле до 70 000 агентов."@ru .
+
+sn:RuleTimeAccountingBalance a sn:Concept ;
+    rdfs:label "Инвариант баланса учёта времени"@ru ;
+    sn:constrains sn:MetricTimeAccountingError ;
+    sn:inGroup sn:GroupRuleConstraint ;
+    sn:regulates sn:SimulationRunProcess ;
+    rdfs:comment "Невязка баланса времени симуляции time_accounting_error_sec обязана быть строго 0.0."@ru .
+
+sn:RuleZeroRouteFailures a sn:Concept ;
+    rdfs:label "Инвариант нулевых отказов маршрутизации"@ru ;
+    sn:constrains sn:MetricSafetyCounters ;
+    sn:inGroup sn:GroupRuleConstraint ;
+    sn:regulates sn:DynamicRoutingProcess ;
+    rdfs:comment "Все запросы маршрутизации должны завершаться успешно: Routes Failed = 0."@ru .
+
+sn:RuleZeroTeleports a sn:Concept ;
+    rdfs:label "Инвариант нулевых телепортов"@ru ;
+    sn:constrains sn:MetricSafetyCounters ;
+    sn:inGroup sn:GroupRuleConstraint ;
+    sn:regulates sn:DeadlockResolutionProcess ;
+    rdfs:comment "Запрет телепортации агентов при заторах: teleports обязан быть равен 0."@ru .
+
+sn:ScenarioGenerator a sn:Concept ;
+    rdfs:label "ScenarioGenerator"@ru ;
+    sn:automates sn:DemandGenerationProcess ;
+    sn:inGroup sn:GroupSystemModule ;
+    sn:isA sn:SoftwareComponent ;
+    sn:partOf sn:TrafficCoreSystem ;
+    rdfs:comment "Генератор сценариев спроса с загрузкой H3-зон (load_h3_zones)."@ru .
+
+sn:ScenarioOperator a sn:Concept ;
+    rdfs:label "Оператор сценариев"@ru ;
+    sn:inGroup sn:GroupRole ;
+    sn:isA sn:ParticipantRole ;
+    sn:performs sn:DemandGenerationProcess ;
+    rdfs:comment "Готовит суточный сценарий спроса R-D-3 (70 000 агентов, ~2.5 млн поездок/сут) и запускает пакет PolicySuiteRunner."@ru .
+
+sn:SimulationEngineer a sn:Concept ;
+    rdfs:label "Инженер моделирования"@ru ;
+    sn:hasProperty "контроль производительности ядра"@ru ;
+    sn:inGroup sn:GroupRole ;
+    sn:isA sn:ParticipantRole ;
+    sn:performs sn:SimulationRunProcess ;
+    rdfs:comment "Отвечает за сборку Traffic Core (C++20/26), профилирование TPS и контроль памяти RAM."@ru .
+
+sn:SuburbanGate a sn:Concept ;
+    rdfs:label "Пригородные ворота"@ru ;
+    sn:inGroup sn:GroupPhysicalObject ;
+    sn:isA sn:SpatialZone ;
+    sn:locatedIn sn:KazanPolygon ;
+    sn:partOf sn:KazanPolygon ;
+    rdfs:comment "Один из 5 внешних входов/выходов транспортного полигона Казани."@ru .
+
+sn:TDALTRouter a sn:Concept ;
+    rdfs:label "TDALTRouter"@ru ;
+    sn:automates sn:DynamicRoutingProcess ;
+    sn:inGroup sn:GroupSystemModule ;
+    sn:isA sn:DynamicRouter ;
+    sn:partOf sn:DecisionEngine ;
+    rdfs:comment "Времязависимый маршрутизатор на базе ориентиров ALT."@ru .
+
+sn:VisualizationToolConcept a sn:Concept ;
+    rdfs:label "Инструмент визуализации и рендеринга тепловых карт"@ru ;
+    sn:automates sn:VisualizationProcess ;
+    sn:inGroup sn:GroupSystemModule ;
+    sn:isA sn:SoftwareComponent ;
+    rdfs:comment "Скрипты построения суточных и 72-часовых дашбордов и видео тепловых карт."@ru ;
+    skos:hiddenLabel "render_daily.py, render_heatmap_one.py, render_heatmap_72h_video.py" .
+
+sn:VolumeManager a sn:Concept ;
+    rdfs:label "VolumeManager"@ru ;
+    sn:inGroup sn:GroupSystemModule ;
+    sn:influences sn:MetricODTTI ;
+    sn:isA sn:CoreEngineModule ;
+    sn:partOf sn:TrafficEngine ;
+    rdfs:comment "Учёт live_volumes, queue_volumes и скользящей загруженности rolling_edge_occupancy (32×112.5 с)."@ru .
+
+sn:automates a sn:RelationType,
+        rdf:Property ;
+    rdfs:label "автоматизирует"@ru ;
+    sn:domainGroup sn:GroupSystemModule ;
+    sn:inverseLabel "автоматизируется"@ru ;
+    sn:isTransitive false ;
+    sn:rangeGroup sn:GroupProcess ;
+    sn:relationGroup "Функциональные"@ru .
+
+sn:causes a sn:RelationType,
+        rdf:Property ;
+    rdfs:label "вызывает"@ru ;
+    sn:domainGroup sn:GroupProcess ;
+    sn:inverseLabel "вызывается"@ru ;
+    sn:isTransitive false ;
+    sn:rangeGroup sn:GroupGoalMetric ;
+    sn:relationGroup "Причинно-следственные"@ru .
+
+sn:constrains a sn:RelationType,
+        rdf:Property ;
+    rdfs:label "ограничивает"@ru ;
+    sn:domainGroup sn:GroupRuleConstraint ;
+    sn:inverseLabel "ограничивается"@ru ;
+    sn:isTransitive false ;
+    sn:rangeGroup sn:GroupGoalMetric ;
+    sn:relationGroup "Нормативные"@ru .
+
+sn:creates a sn:RelationType,
+        rdf:Property ;
+    rdfs:label "создаёт"@ru ;
+    sn:domainGroup sn:GroupProcess ;
+    sn:inverseLabel "создаётся в"@ru ;
+    sn:isTransitive false ;
+    sn:rangeGroup sn:GroupInfoObject ;
+    sn:relationGroup "Функциональные"@ru .
+
+sn:eventModule a sn:RelationType,
+        rdf:Property ;
+    rdfs:label "инструмент события"@ru ;
+    sn:domainGroup sn:GroupProcess ;
+    sn:inverseLabel "применяется в событии"@ru ;
+    sn:isTransitive false ;
+    sn:rangeGroup sn:GroupSystemModule ;
+    sn:relationGroup "Функциональные"@ru .
+
+sn:eventObject a sn:RelationType,
+        rdf:Property ;
+    rdfs:label "объект события"@ru ;
+    sn:domainGroup sn:GroupProcess ;
+    sn:inverseLabel "задействован в событии"@ru ;
+    sn:isTransitive false ;
+    sn:rangeGroup sn:GroupInfoObject ;
+    sn:relationGroup "Функциональные"@ru .
+
+sn:eventParticipant a sn:RelationType,
+        rdf:Property ;
+    rdfs:label "участник события"@ru ;
+    sn:domainGroup sn:GroupProcess ;
+    sn:inverseLabel "участвует в событии"@ru ;
+    sn:isTransitive false ;
+    sn:rangeGroup sn:GroupRole ;
+    sn:relationGroup "Функциональные"@ru .
+
+sn:hasProperty a sn:RelationType,
+        rdf:Property ;
+    rdfs:label "имеет свойство"@ru ;
+    sn:inverseLabel "является свойством"@ru ;
+    sn:isTransitive false ;
+    sn:relationGroup "Атрибутивные"@ru .
+
+sn:influences a sn:RelationType,
+        rdf:Property ;
+    rdfs:label "влияет на"@ru ;
+    sn:domainGroup sn:GroupSystemModule ;
+    sn:inverseLabel "зависит от"@ru ;
+    sn:isTransitive false ;
+    sn:rangeGroup sn:GroupGoalMetric ;
+    sn:relationGroup "Функциональные"@ru .
+
+sn:isA a sn:RelationType,
+        rdf:Property ;
+    rdfs:label "является"@ru ;
+    sn:inverseLabel "имеет подвид"@ru ;
+    sn:isTransitive true ;
+    sn:relationGroup "Родовидовые"@ru ;
+    sn:sameGroupOnly true .
+
+sn:locatedIn a sn:RelationType,
+        rdf:Property ;
+    rdfs:label "расположен в"@ru ;
+    sn:domainGroup sn:GroupPhysicalObject ;
+    sn:inverseLabel "содержит"@ru ;
+    sn:isTransitive true ;
+    sn:rangeGroup sn:GroupPhysicalObject ;
+    sn:relationGroup "Пространственные и количественные"@ru .
+
+sn:measuredBy a sn:RelationType,
+        rdf:Property ;
+    rdfs:label "измеряется"@ru ;
+    sn:domainGroup sn:GroupGoalMetric ;
+    sn:inverseLabel "измеряет"@ru ;
+    sn:isTransitive false ;
+    sn:rangeGroup sn:GroupGoalMetric ;
+    sn:relationGroup "Атрибутивные"@ru .
+
+sn:modelsPhysical a sn:RelationType,
+        rdf:Property ;
+    rdfs:label "моделирует объект"@ru ;
+    sn:domainGroup sn:GroupInfoObject ;
+    sn:inverseLabel "моделируется в"@ru ;
+    sn:isTransitive false ;
+    sn:rangeGroup sn:GroupPhysicalObject ;
+    sn:relationGroup "Функциональные"@ru .
+
+sn:partOf a sn:RelationType,
+        rdf:Property ;
+    rdfs:label "входит в"@ru ;
+    sn:inverseLabel "состоит из"@ru ;
+    sn:isTransitive true ;
+    sn:relationGroup "Часть – целое"@ru ;
+    sn:sameGroupOnly true .
+
+sn:performs a sn:RelationType,
+        rdf:Property ;
+    rdfs:label "выполняет"@ru ;
+    sn:domainGroup sn:GroupRole ;
+    sn:inverseLabel "выполняется"@ru ;
+    sn:isTransitive false ;
+    sn:rangeGroup sn:GroupProcess ;
+    sn:relationGroup "Функциональные"@ru .
+
+sn:precedes a sn:RelationType,
+        rdf:Property ;
+    rdfs:label "предшествует"@ru ;
+    sn:domainGroup sn:GroupProcess ;
+    sn:inverseLabel "следует за"@ru ;
+    sn:isTransitive true ;
+    sn:rangeGroup sn:GroupProcess ;
+    sn:relationGroup "Временные"@ru .
+
+sn:regulates a sn:RelationType,
+        rdf:Property ;
+    rdfs:label "регламентирует"@ru ;
+    sn:domainGroup sn:GroupRuleConstraint ;
+    sn:inverseLabel "регламентируется"@ru ;
+    sn:isTransitive false ;
+    sn:rangeGroup sn:GroupProcess ;
+    sn:relationGroup "Нормативные"@ru .
+
+sn:runsOn a sn:RelationType,
+        rdf:Property ;
+    rdfs:label "исполняется на"@ru ;
+    sn:domainGroup sn:GroupSystemModule ;
+    sn:inverseLabel "обеспечивает исполнение"@ru ;
+    sn:isTransitive false ;
+    sn:rangeGroup sn:GroupPhysicalObject ;
+    sn:relationGroup "Функциональные"@ru .
+
+sn:servesGoal a sn:RelationType,
+        rdf:Property ;
+    rdfs:label "служит цели"@ru ;
+    sn:domainGroup sn:GroupProcess ;
+    sn:inverseLabel "достигается в"@ru ;
+    sn:isTransitive false ;
+    sn:rangeGroup sn:GroupGoalMetric ;
+    sn:relationGroup "Функциональные"@ru .
+
+sn:uses a sn:RelationType,
+        rdf:Property ;
+    rdfs:label "использует"@ru ;
+    sn:domainGroup sn:GroupProcess ;
+    sn:inverseLabel "используется в"@ru ;
+    sn:isTransitive false ;
+    sn:rangeGroup sn:GroupInfoObject ;
+    sn:relationGroup "Функциональные"@ru .
+
+sn:CompressedPathCache a sn:Concept ;
+    rdfs:label "Сжатый маршрут (QueryCompressedPath)"@ru ;
+    sn:inGroup sn:GroupInfoObject ;
+    rdfs:comment "Компактное представление пути CCH с извлечением следующего шага PopNextHop за 11.16 мкс."@ru .
+
+sn:ComputeHostRAM a sn:Concept ;
+    rdfs:label "Вычислительный узел и память RAM"@ru ;
+    sn:inGroup sn:GroupPhysicalObject ;
+    sn:isA sn:PhysicalInfrastructure ;
+    rdfs:comment "Аппаратная среда исполнения In-Memory симуляции C++20/26."@ru .
+
+sn:DeadlockResolutionMechanism a sn:Concept ;
+    rdfs:label "Механизм разрыва заторного цикла Коффмана"@ru ;
+    sn:automates sn:DeadlockResolutionProcess ;
+    sn:inGroup sn:GroupSystemModule ;
+    sn:isA sn:CoreEngineModule ;
+    rdfs:comment "Три механизма: легаси-телепорт/буфер (нарушает неперераспределяемость), физический объезд CAP (523/160 689 сегментов) и локальный PIBT-v5."@ru ;
+    skos:hiddenLabel "SUMO virtual_buffer, CAP, PIBT-v5, GuidedPibtYieldOnS1" .
+
+sn:ExperimentAuditor a sn:Concept ;
+    rdfs:label "Аудитор инвариантов"@ru ;
+    sn:hasProperty "право утверждения результатов прогона"@ru ;
+    sn:inGroup sn:GroupRole ;
+    sn:isA sn:ParticipantRole ;
+    sn:performs sn:InvariantAuditProcess ;
+    rdfs:comment "Проверяет нулевые телепорты, нулевые отказы маршрутизации и баланс времени моделирования."@ru .
+
+sn:FormalTheorem a sn:Concept ;
+    rdfs:label "Доказанная теорема и сертификат"@ru ;
+    sn:inGroup sn:GroupInfoObject ;
+    rdfs:comment "Формальные утверждения и границы: точный сертификат L=U=5 на малом стенде, вилка СО [681 522, 2 588 351] на 100% Казани (70k), точность CCH."@ru .
+
+sn:FutureExtensionConcept a sn:Concept ;
+    rdfs:label "План развития и масштабирования"@ru ;
+    sn:inGroup sn:GroupGoalMetric ;
+    rdfs:comment "Перспективные расширения: приоритетные коридоры спецтранспорта в PIBT, масштабирование >500k сегментов (140k+ агентов), светофоры, MFD-Gating."@ru .
+
+sn:LagrangianMCFBound a sn:Concept ;
+    rdfs:label "Офлайн-граница 24h Lagrangian MCF (K=64)"@ru ;
+    sn:inGroup sn:GroupInfoObject ;
+    rdfs:comment "Теоретическая верхняя граница суточной пропускной способности C_max^SO = 2 588 351 поездок/сут (-38.7% к границе Литтла 4 219 215)."@ru .
+
+sn:LiteratureSourceConcept a sn:Concept ;
+    rdfs:label "Научный первоисточник (DOI)"@ru ;
+    sn:inGroup sn:GroupInfoObject ;
+    rdfs:comment "Верифицированные научные публикации с DOI: Okumura 2022 (PIBT), Davidson/Akcelik (VDF), Wardrop/Beckmann, Pigou/Roughgarden, Coffman 1971, Varaiya 2013, Dibbelt 2016 (CCH)."@ru ;
+    skos:hiddenLabel "LiteratureSource, DOI" .
+
+sn:MathematicalTheory a sn:Concept ;
+    rdfs:label "Математическая теория и модель"@ru ;
+    sn:inGroup sn:GroupInfoObject ;
+    rdfs:comment "Теоретический фундамент системы: 1-й и 2-й принципы Вардропа (UE и SO, достигаемый механизмом налога Пигу), мезоскопическая физика полос, дедлоки Коффмана/PIBT, Лагранжева двойственность MCF."@ru .
+
+sn:OptimizationGoal a sn:Concept ;
+    rdfs:label "Снижение суммарного времени в пути"@ru ;
+    sn:inGroup sn:GroupGoalMetric ;
+    sn:measuredBy sn:MetricFinishedCount,
+        sn:MetricODTTI,
+        sn:MetricTTT,
+        sn:MetricWardropGap ;
+    rdfs:comment "Главная цель системы: минимизация TTT и достижение системного оптимума (SO) на полигоне Казань."@ru .
+
+sn:PhysicalCorrectnessGoal a sn:Concept ;
+    rdfs:label "Физическая достоверность моделирования"@ru ;
+    sn:inGroup sn:GroupGoalMetric ;
+    sn:measuredBy sn:MetricCongestion,
+        sn:MetricSafetyCounters,
+        sn:MetricTimeAccountingError ;
+    rdfs:comment "Обеспечение строгого соблюдения инвариантов без телепортов и потерь учёта времени."@ru .
+
+sn:PolicySuiteRunner a sn:Concept ;
+    rdfs:label "PolicySuiteRunner (run_policy_suite.py)"@ru ;
+    sn:automates sn:PolicySuiteComparison ;
+    sn:inGroup sn:GroupSystemModule ;
+    sn:isA sn:SoftwareComponent ;
+    sn:partOf sn:TrafficCoreSystem ;
+    rdfs:comment "Оркестратор пакетных прогонов сравнения политик этапа 70k (TD-ALT, online_UE, Super-3277 v5, HYP_MODE=2)."@ru .
+
+sn:RejectedHypothesisConcept a sn:Concept ;
+    rdfs:label "Отбракованная исследовательская гипотеза"@ru ;
+    sn:inGroup sn:GroupInfoObject ;
+    rdfs:comment "Архив 14+ проверенных и отклонённых гипотез с численным обоснованием отказа."@ru ;
+    skos:hiddenLabel "R-01..R-14" .
+
+sn:RoutingModule a sn:Concept ;
+    rdfs:label "Модуль маршрутизации"@ru ;
+    sn:hasProperty "расчёт пути с учётом весов сегментов"@ru ;
+    sn:inGroup sn:GroupSystemModule ;
+    sn:isA sn:CoreEngineModule ;
+    rdfs:comment "Обобщённый маршрутизатор по направленному графу дорожной сети."@ru .
+
+sn:RunConfiguration a sn:Concept ;
+    rdfs:label "Конфигурация запуска эксперимента"@ru ;
+    sn:inGroup sn:GroupInfoObject ;
+    rdfs:comment "Параметры запуска: длительность, число агентов, режим генерации (closed_loop/open_loop), механизм анти-дедлока, теги управления и порог перемаршрутизации."@ru ;
+    skos:hiddenLabel "RunConfig, closed_loop, open_loop_demand_tape" .
+
+sn:SimulationDefect a sn:Concept ;
+    rdfs:label "Дефект и аномалия моделирования"@ru ;
+    sn:inGroup sn:GroupInfoObject ;
+    rdfs:comment "Классы дефектов прогонов: телепортация агентов (TD-ALT), дрифт баланса времени, клинч Коффмана, обрезка маршрута (#5089), осцилляция прогноза."@ru .
+
+sn:TelemetryFormatConcept a sn:Concept ;
+    rdfs:label "Бинарный формат телеметрии и геометрии"@ru ;
+    sn:inGroup sn:GroupInfoObject ;
+    rdfs:comment "Бинарные форматы хранения тепловых карт, геометрии графа и лент спроса."@ru ;
+    skos:hiddenLabel "heatmap_*.bin, geometry_flat.bin, demand_tape V2" .
+
+sn:TrafficResearcher a sn:Concept ;
+    rdfs:label "Исследователь транспортных потоков"@ru ;
+    sn:hasProperty "право запуска суточных экспериментов"@ru ;
+    sn:inGroup sn:GroupRole ;
+    sn:isA sn:ParticipantRole ;
+    sn:performs sn:PolicySuiteComparison,
+        sn:VisualizationProcess ;
+    rdfs:comment "Формулирует гипотезы, сравнивает политики этапа 70k (TD-ALT, online_UE, Super-3277 v5, HYP_MODE=2), анализирует OD-TTI и Wardrop Gap."@ru .
+
+sn:DemandGenerationProcess a sn:Concept ;
+    rdfs:label "Генерация суточной ленты спроса"@ru ;
+    sn:creates sn:KazanDemandTape ;
+    sn:inGroup sn:GroupProcess ;
+    sn:precedes sn:SimulationRunProcess ;
+    sn:uses sn:KazanRoadGraphData ;
+    rdfs:comment "Формирование суточного сценария спроса R-D-3 (пул 70 000 агентов, ~2.5 млн поездок/сут) на основе H3-зон."@ru .
+
+sn:KazanRoadGraphData a sn:Concept ;
+    rdfs:label "Граф дорожной сети Казани"@ru ;
+    sn:inGroup sn:GroupInfoObject ;
+    sn:modelsPhysical sn:KazanPolygon ;
+    rdfs:comment "In-Memory структура графа: 160 689 направленных сегментов и 444 626 переходов."@ru .
+
+sn:MetricFinishedCount a sn:Concept ;
+    rdfs:label "Число завершённых поездок (finished_count)"@ru ;
+    sn:inGroup sn:GroupGoalMetric ;
+    rdfs:comment "Количество агентов, успешно достигших целевой вершины за суточный горизонт."@ru .
+
+sn:MetricODTTI a sn:Concept ;
+    rdfs:label "Индекс времени в пути OD-TTI"@ru ;
+    sn:inGroup sn:GroupGoalMetric ;
+    rdfs:comment "Отношение фактического времени поездки к свободному времени по парам корреспонденций."@ru ;
+    skos:hiddenLabel "TTI, OD-TTI" .
+
+sn:PerformanceGoal a sn:Concept ;
+    rdfs:label "Высокая производительность симуляции"@ru ;
+    sn:inGroup sn:GroupGoalMetric ;
+    sn:measuredBy sn:MetricAvgTPS ;
+    rdfs:comment "Поддержание высокого Avg TPS и достаточного запаса RAM для ОС при 70 000 активных агентов."@ru .
+
+sn:SpatialZone a sn:Concept ;
+    rdfs:label "Пространственная зона генерации"@ru ;
+    sn:hasProperty "площадь и профиль спроса"@ru ;
+    sn:inGroup sn:GroupPhysicalObject ;
+    sn:isA sn:RoadNetworkElement ;
+    rdfs:comment "Территориальная единица зарождения и поглощения корреспонденций."@ru .
+
+sn:TelemetryStream a sn:Concept ;
+    rdfs:label "Поток телеметрии симуляции"@ru ;
+    sn:inGroup sn:GroupInfoObject ;
+    rdfs:comment "Оперативные снимки состояния сегментов и агентов, передаваемые через Gateway."@ru .
+
+sn:DecisionEngine a sn:Concept ;
+    rdfs:label "DecisionEngine"@ru ;
+    sn:automates sn:DynamicRoutingProcess ;
+    sn:inGroup sn:GroupSystemModule ;
+    sn:influences sn:MetricTTT,
+        sn:MetricWardropGap ;
+    sn:isA sn:CoreEngineModule ;
+    sn:partOf sn:TrafficEngine ;
+    rdfs:comment "Принятие решений агентами о перемаршрутизации с учётом Akçelik VDF=6 и налога Пигу."@ru .
+
+sn:DynamicRouter a sn:Concept ;
+    rdfs:label "Динамический маршрутизатор"@ru ;
+    sn:hasProperty "обновление весов по Akçelik VDF=6"@ru ;
+    sn:inGroup sn:GroupSystemModule ;
+    sn:isA sn:RoutingModule ;
+    rdfs:comment "Маршрутизатор, учитывающий текущую и прогнозную загруженность сегментов."@ru .
+
+sn:ExperimentReport a sn:Concept ;
+    rdfs:label "Отчёт суточного эксперимента"@ru ;
+    sn:inGroup sn:GroupInfoObject ;
+    rdfs:comment "Сводка метрик finished_count, TTT, OD-TTI, scc, spillback, hit_jam_rate, Wardrop Gap и Avg TPS."@ru .
+
+sn:MetricAvgTPS a sn:Concept ;
+    rdfs:label "Средняя скорость симуляции (Avg TPS)"@ru ;
+    sn:inGroup sn:GroupGoalMetric ;
+    rdfs:comment "Среднее число тактов моделирования в секунду при расчёте суточного прогона."@ru .
+
+sn:MetricTimeAccountingError a sn:Concept ;
+    rdfs:label "Ошибка учёта времени (time_accounting_error_sec)"@ru ;
+    sn:inGroup sn:GroupGoalMetric ;
+    rdfs:comment "Невязка баланса времени агентов; в корректном прогоне строго равна 0.0."@ru .
+
+sn:MetricWardropGap a sn:Concept ;
+    rdfs:label "Относительный разрыв Вардропа (wardrop_relative_gap)"@ru ;
+    sn:inGroup sn:GroupGoalMetric ;
+    rdfs:comment "Мера близости распределения потоков к пользовательскому равновесию (UE)."@ru .
+
+sn:PhysicalInfrastructure a sn:Concept ;
+    rdfs:label "Физическая инфраструктура полигона"@ru ;
+    sn:hasProperty "привязка к географическому или аппаратному узлу"@ru ;
+    sn:inGroup sn:GroupPhysicalObject ;
+    rdfs:comment "Базовое понятие физических объектов транспортной сети и вычислительной среды."@ru .
+
+sn:RoadNetworkElement a sn:Concept ;
+    rdfs:label "Элемент улично-дорожной сети"@ru ;
+    sn:hasProperty "пропускная способность и геометрическая длина"@ru ;
+    sn:inGroup sn:GroupPhysicalObject ;
+    sn:isA sn:PhysicalInfrastructure ;
+    rdfs:comment "Физический элемент дорожного графа."@ru .
+
+sn:VolumeStateBuffers a sn:Concept ;
+    rdfs:label "Буферы объёмов и загруженности"@ru ;
+    sn:inGroup sn:GroupInfoObject ;
+    rdfs:comment "Структуры live_volumes, queue_volumes и rolling_edge_occupancy (32×112.5 с)."@ru .
+
+sn:InvariantAuditProcess a sn:Concept ;
+    rdfs:label "Аудит инвариантов и метрик"@ru ;
+    sn:creates sn:SimulationDefect ;
+    sn:inGroup sn:GroupProcess ;
+    sn:precedes sn:VisualizationProcess ;
+    sn:servesGoal sn:PhysicalCorrectnessGoal ;
+    sn:uses sn:ExperimentReport ;
+    rdfs:comment "Верификация teleports=0, Routes Failed=0, time_accounting_error_sec=0.0 и запаса RAM."@ru .
+
+sn:KazanDemandTape a sn:Concept ;
+    rdfs:label "Лента спроса demand_tape (этап 70k R-D-3)"@ru ;
+    sn:inGroup sn:GroupInfoObject ;
+    rdfs:comment "Детерминированный суточный поток заявок на поездки (пул 70 000 агентов, ~2.5 млн поездок/сут, 86 400 тиков)."@ru .
+
+sn:MetricCongestion a sn:Concept ;
+    rdfs:label "Показатели заторов (scc, spillback, hit_jam_rate)"@ru ;
+    sn:inGroup sn:GroupGoalMetric ;
+    rdfs:comment "Доля сильно связных компонент блокировки, обратных подпоров и попаданий в затор."@ru ;
+    skos:hiddenLabel "scc, in_cycle, spillback, hit_jam_rate" .
+
+sn:MetricSafetyCounters a sn:Concept ;
+    rdfs:label "Счётчики отказов (teleports, Routes Failed)"@ru ;
+    sn:inGroup sn:GroupGoalMetric ;
+    rdfs:comment "Число вынужденных телепортов и неудачных запросов маршрутизации; обязаны быть равны 0."@ru .
+
+sn:MetricTTT a sn:Concept ;
+    rdfs:label "Суммарное время в пути (TTT)"@ru ;
+    sn:inGroup sn:GroupGoalMetric ;
+    rdfs:comment "Интегральный показатель sum_demand_time_sec по всем завершённым поездкам."@ru ;
+    skos:hiddenLabel "TTT, sum_demand_time_sec" .
+
+sn:ParticipantRole a sn:Concept ;
+    rdfs:label "Участник моделирования"@ru ;
+    sn:hasProperty "ответственность за воспроизводимость эксперимента"@ru ;
+    sn:inGroup sn:GroupRole ;
+    rdfs:comment "Обобщённая роль специалиста, взаимодействующего с системой Traffic Core."@ru .
+
+sn:PolicySuiteComparison a sn:Concept ;
+    rdfs:label "Пакетное сравнение политик этапа 70k (TD-ALT, online_UE, Super-3277 v5, HYP_MODE=2)"@ru ;
+    sn:creates sn:ExperimentReport,
+        sn:FormalTheorem,
+        sn:RejectedHypothesisConcept ;
+    sn:inGroup sn:GroupProcess ;
+    sn:precedes sn:InvariantAuditProcess ;
+    sn:servesGoal sn:FutureExtensionConcept,
+        sn:OptimizationGoal ;
+    sn:uses sn:KazanDemandTape,
+        sn:LagrangianMCFBound,
+        sn:LiteratureSourceConcept,
+        sn:MathematicalTheory,
+        sn:RoutingPolicyConfig ;
+    rdfs:comment "Запуск серии экспериментов run_policy_suite.py на 70 000 агентах и сопоставление с потолком 24h Lagrangian MCF (2 588 351 поездок/сут)."@ru .
+
+sn:RoutingPolicyConfig a sn:Concept ;
+    rdfs:label "Конфигурация политики маршрутизации"@ru ;
+    sn:inGroup sn:GroupInfoObject ;
+    rdfs:comment "Набор параметров политики этапа 70k: TD-ALT, online_UE + PIBT-v5 + CCH, Super-3277 MP=0 v5 + CCH, HYP_MODE=2 (Пигу по гиперболе + CCH)."@ru .
+
+sn:TrafficEngine a sn:Concept ;
+    rdfs:label "TrafficEngine"@ru ;
+    sn:automates sn:SimulationRunProcess ;
+    sn:inGroup sn:GroupSystemModule ;
+    sn:influences sn:MetricFinishedCount,
+        sn:MetricTimeAccountingError ;
+    sn:isA sn:CoreEngineModule ;
+    sn:partOf sn:TrafficCoreSystem ;
+    rdfs:comment "Главный цикл мезоскопического моделирования, управляющий пулом до 70 000 активных агентов."@ru .
+
+sn:VisualizationProcess a sn:Concept ;
+    rdfs:label "Визуализация и анализ результатов"@ru ;
+    sn:inGroup sn:GroupProcess ;
+    sn:uses sn:TelemetryFormatConcept,
+        sn:TelemetryStream ;
+    rdfs:comment "Передача телеметрии через Gateway в QtClient для инспекции заторов и потоков."@ru .
+
+sn:DeadlockResolutionProcess a sn:Concept ;
+    rdfs:label "Разрешение блокировок и заторов"@ru ;
+    sn:causes sn:MetricCongestion ;
+    sn:inGroup sn:GroupProcess ;
+    sn:uses sn:VolumeStateBuffers ;
+    rdfs:comment "Обнаружение критических циклов StrictCapDetector и приоритетное продвижение PIBT (StepStrictPriorityRoundV2)."@ru .
+
+sn:DynamicRoutingProcess a sn:Concept ;
+    rdfs:label "Динамическая маршрутизация агентов"@ru ;
+    sn:causes sn:MetricTTT ;
+    sn:creates sn:CompressedPathCache ;
+    sn:inGroup sn:GroupProcess ;
+    sn:servesGoal sn:PerformanceGoal ;
+    sn:uses sn:RoutingPolicyConfig,
+        sn:VolumeStateBuffers ;
+    rdfs:comment "Расчёт кратчайших путей с учётом Akçelik VDF=6 и налога Пигу через CchElimTreeRouter/TDALTRouter."@ru .
+
+sn:TrafficCoreSystem a sn:Concept ;
+    rdfs:label "Система Traffic Core (Navigation MAS)"@ru ;
+    sn:inGroup sn:GroupSystemModule ;
+    sn:runsOn sn:ComputeHostRAM ;
+    rdfs:comment "Мезоскопическая мультиагентная система динамической маршрутизации на C++20/26 (In-Memory)."@ru .
+
+sn:CoreEngineModule a sn:Concept ;
+    rdfs:label "Модуль ядра симуляции"@ru ;
+    sn:hasProperty "исполнение в реальном времени без обращений к диску"@ru ;
+    sn:inGroup sn:GroupSystemModule ;
+    sn:isA sn:SoftwareComponent ;
+    rdfs:comment "Высокопроизводительный C++20/26 модуль, работающий в оперативной памяти."@ru .
+
+sn:GroupRole a sn:ConceptGroup ;
+    rdfs:label "Роли и участники"@ru .
+
+sn:SimulationRunProcess a sn:Concept ;
+    rdfs:label "Суточный прогон симуляции"@ru ;
+    sn:creates sn:TelemetryStream,
+        sn:VolumeStateBuffers ;
+    sn:inGroup sn:GroupProcess ;
+    sn:precedes sn:PolicySuiteComparison ;
+    sn:uses sn:KazanDemandTape,
+        sn:KazanRoadGraphData,
+        sn:RoutingPolicyConfig,
+        sn:RunConfiguration ;
+    rdfs:comment "Выполнение мезоскопической симуляции в TrafficEngine с пулом до 70 000 активных агентов."@ru .
+
+sn:SoftwareComponent a sn:Concept ;
+    rdfs:label "Программный компонент"@ru ;
+    sn:hasProperty "версионирование и детерминированное поведение"@ru ;
+    sn:inGroup sn:GroupSystemModule ;
+    rdfs:comment "Базовый узел программной архитектуры Traffic Core."@ru .
+
+sn:KazanPolygon a sn:Concept ;
+    rdfs:label "Транспортный полигон Казань"@ru ;
+    sn:inGroup sn:GroupPhysicalObject ;
+    sn:isA sn:PhysicalInfrastructure ;
+    rdfs:comment "Реальная улично-дорожная сеть города Казани, моделируемая в масштабе 1:1."@ru .
+
+sn:GroupRuleConstraint a sn:ConceptGroup ;
+    rdfs:label "Бизнес-правила и ограничения"@ru .
+
+sn:GroupPhysicalObject a sn:ConceptGroup ;
+    rdfs:label "Физические объекты"@ru .
+
+sn:GroupGoalMetric a sn:ConceptGroup ;
+    rdfs:label "Цели и показатели"@ru .
+
+sn:GroupInfoObject a sn:ConceptGroup ;
+    rdfs:label "Информационные объекты"@ru .
+
+sn:GroupProcess a sn:ConceptGroup ;
+    rdfs:label "Бизнес-процессы и операции"@ru .
+
+sn:GroupSystemModule a sn:ConceptGroup ;
+    rdfs:label "Система, модули, внешние системы"@ru .
+

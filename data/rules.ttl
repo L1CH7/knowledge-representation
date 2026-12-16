@@ -1,0 +1,634 @@
+@prefix ex:   <http://traffic-core.bmstu.ru/kb#> .
+@prefix sn:   <http://traffic-core.bmstu.ru/sn#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# =============================================================================
+# БАЗА ПРОДУКЦИОННЫХ ПРАВИЛ: Traffic Core (Navigation MAS)
+# 24 правила в полной форме <i, Q, P, A -> B, N> с ядром SPARQL Update.
+# Стратегия разрешения конфликтов: приоритет (ex:priority, большее значение выше).
+# Конфликтные пары: (R08 vs R09 по ex:congestionLevel), (R13 vs R14 по ex:equilibriumStatus).
+# Цепочки вывода глубиной >= 3:
+#   Цепочка 1: R01/R02/R03 -> R05 -> R06 -> R07 (глубина 4)
+#   Цепочка 2: R04 -> R08 -> R11 -> R12 (глубина 4)
+#   Цепочка 3: R04 -> R13 -> R16 -> R17 -> R18 (глубина 5)
+# =============================================================================
+
+ex:Rule a rdfs:Class ;
+    rdfs:label "Продукционное правило"@ru .
+
+# --- БЛОК 1: Инварианты и Цепочка 1 (R01–R07) ---
+
+ex:R01 a ex:Rule ;
+    rdfs:label "R01" ;
+    ex:title "Нарушение инварианта нулевых телепортов"@ru ;
+    ex:scope ex:Scene_03_InvariantAudit ;
+    ex:precondition "Счётчик teleports доступен в прогоне"@ru ;
+    ex:postAction "log_invariant_violation" ;
+    ex:priority 10 ;
+    ex:conflictStrategy "priority" ;
+    ex:source sn:RuleZeroTeleports ;
+    ex:core """PREFIX ex: <http://traffic-core.bmstu.ru/kb#>
+INSERT { ?run ex:invariantStatus "violated_teleports" }
+WHERE {
+  ?run a ex:SimulationRun ;
+       ex:teleports ?t .
+  FILTER (?t > 0)
+}""" .
+
+ex:R02 a ex:Rule ;
+    rdfs:label "R02" ;
+    ex:title "Нарушение инварианта нулевых отказов маршрутизации"@ru ;
+    ex:scope ex:Scene_03_InvariantAudit ;
+    ex:precondition "Счётчик Routes Failed доступен в прогоне"@ru ;
+    ex:postAction "log_invariant_violation" ;
+    ex:priority 10 ;
+    ex:conflictStrategy "priority" ;
+    ex:source sn:RuleZeroRouteFailures ;
+    ex:core """PREFIX ex: <http://traffic-core.bmstu.ru/kb#>
+INSERT { ?run ex:invariantStatus "violated_routes_failed" }
+WHERE {
+  ?run a ex:SimulationRun ;
+       ex:routesFailed ?rf .
+  FILTER (?rf > 0)
+}""" .
+
+ex:R03 a ex:Rule ;
+    rdfs:label "R03" ;
+    ex:title "Нарушение баланса учёта времени симуляции"@ru ;
+    ex:scope ex:Scene_03_InvariantAudit ;
+    ex:precondition "Показатель time_accounting_error_sec доступен в прогоне"@ru ;
+    ex:postAction "log_invariant_violation" ;
+    ex:priority 10 ;
+    ex:conflictStrategy "priority" ;
+    ex:source sn:RuleTimeAccountingBalance ;
+    ex:core """PREFIX ex: <http://traffic-core.bmstu.ru/kb#>
+INSERT { ?run ex:invariantStatus "violated_time_balance" }
+WHERE {
+  ?run a ex:SimulationRun ;
+       ex:timeAccountingErrorSec ?err .
+  FILTER (?err > 0.0)
+}""" .
+
+ex:R04 a ex:Rule ;
+    rdfs:label "R04" ;
+    ex:title "Подтверждение физических инвариантов прогона"@ru ;
+    ex:scope ex:Scene_03_InvariantAudit ;
+    ex:precondition "Прогон завершён, все счётчики инвариантов записаны"@ru ;
+    ex:postAction "log_invariants_valid" ;
+    ex:priority 5 ;
+    ex:conflictStrategy "priority" ;
+    ex:source sn:RuleTimeAccountingBalance ;
+    ex:core """PREFIX ex: <http://traffic-core.bmstu.ru/kb#>
+INSERT { ?run ex:invariantStatus "valid" }
+WHERE {
+  ?run a ex:SimulationRun ;
+       ex:teleports ?t ;
+       ex:routesFailed ?rf ;
+       ex:timeAccountingErrorSec ?err .
+  FILTER (?t = 0 && ?rf = 0 && ?err = 0.0)
+}""" .
+
+ex:R05 a ex:Rule ;
+    rdfs:label "R05" ;
+    ex:title "Фиксация нетипичной ситуации нарушения инвариантов"@ru ;
+    ex:scope ex:Scene_07_InvariantViolation ;
+    ex:precondition "Выявлено нарушение одного из инвариантов"@ru ;
+    ex:postAction "flag_atypical_situation" ;
+    ex:priority 9 ;
+    ex:conflictStrategy "priority" ;
+    ex:source sn:RuleZeroTeleports ;
+    ex:core """PREFIX ex: <http://traffic-core.bmstu.ru/kb#>
+INSERT { ?run ex:hasSituation ex:InvariantViolationSituation }
+WHERE {
+  ?run a ex:SimulationRun ;
+       ex:invariantStatus ?st .
+  FILTER (STRSTARTS(?st, "violated"))
+}""" .
+
+ex:R06 a ex:Rule ;
+    rdfs:label "R06" ;
+    ex:title "Отклонение прогона при нарушении инвариантов"@ru ;
+    ex:scope ex:Scene_07_InvariantViolation ;
+    ex:precondition "Зафиксирована нетипичная ситуация нарушения инвариантов"@ru ;
+    ex:postAction "block_report_publication" ;
+    ex:priority 9 ;
+    ex:conflictStrategy "priority" ;
+    ex:source sn:RuleZeroRouteFailures ;
+    ex:core """PREFIX ex: <http://traffic-core.bmstu.ru/kb#>
+INSERT { ?run ex:auditVerdict "rejected" }
+WHERE {
+  ?run a ex:SimulationRun ;
+       ex:hasSituation ex:InvariantViolationSituation .
+}""" .
+
+ex:R07 a ex:Rule ;
+    rdfs:label "R07" ;
+    ex:title "Рекомендация по отладке ядра при отклонённом прогоне"@ru ;
+    ex:scope ex:Scene_07_InvariantViolation ;
+    ex:precondition "Прогон получил вердикт rejected"@ru ;
+    ex:postAction "notify_simulation_engineer" ;
+    ex:priority 9 ;
+    ex:conflictStrategy "priority" ;
+    ex:source sn:RuleTimeAccountingBalance ;
+    ex:core """PREFIX ex: <http://traffic-core.bmstu.ru/kb#>
+INSERT { ?run ex:recommendation "Отклонить прогон и передать дамп инженеру моделирования для отладки TrafficEngine и StrictCapDetector" }
+WHERE {
+  ?run a ex:SimulationRun ;
+       ex:auditVerdict "rejected" .
+}""" .
+
+# --- БЛОК 2: Диагностика заторов и Цепочка 2 (R08–R12, конфликт R08 vs R09) ---
+
+ex:R08 a ex:Rule ;
+    rdfs:label "R08" ;
+    ex:title "Критический уровень заторов и обратного подпора (spillback)"@ru ;
+    ex:scope ex:Scene_04_CongestionAnalysis ;
+    ex:precondition "Физические инварианты соблюдены"@ru ;
+    ex:postAction "log_critical_congestion" ;
+    ex:priority 8 ;
+    ex:conflictStrategy "priority" ;
+    ex:source sn:RuleCongestionThresholds ;
+    ex:core """PREFIX ex: <http://traffic-core.bmstu.ru/kb#>
+INSERT { ?run ex:congestionLevel "critical" }
+WHERE {
+  ?run a ex:SimulationRun ;
+       ex:invariantStatus "valid" ;
+       ex:spillbackRatio ?sp ;
+       ex:sccRatio ?scc .
+  FILTER (?sp > 0.20 || ?scc > 0.10)
+}""" .
+
+ex:R09 a ex:Rule ;
+    rdfs:label "R09" ;
+    ex:title "Умеренный уровень заторов по OD-TTI и hit_jam_rate"@ru ;
+    ex:scope ex:Scene_04_CongestionAnalysis ;
+    ex:precondition "Физические инварианты соблюдены"@ru ;
+    ex:postAction "log_moderate_congestion" ;
+    ex:priority 4 ;
+    ex:conflictStrategy "priority" ;
+    ex:source sn:RuleCongestionThresholds ;
+    ex:core """PREFIX ex: <http://traffic-core.bmstu.ru/kb#>
+INSERT { ?run ex:congestionLevel "moderate" }
+WHERE {
+  ?run a ex:SimulationRun ;
+       ex:invariantStatus "valid" ;
+       ex:odTti ?tti ;
+       ex:hitJamRate ?jam .
+  FILTER (?tti > 1.50 && ?jam > 0.15)
+}""" .
+
+ex:R10 a ex:Rule ;
+    rdfs:label "R10" ;
+    ex:title "Низкий уровень заторов сети"@ru ;
+    ex:scope ex:Scene_04_CongestionAnalysis ;
+    ex:precondition "Физические инварианты соблюдены"@ru ;
+    ex:postAction "log_low_congestion" ;
+    ex:priority 3 ;
+    ex:conflictStrategy "priority" ;
+    ex:source sn:RuleCongestionThresholds ;
+    ex:core """PREFIX ex: <http://traffic-core.bmstu.ru/kb#>
+INSERT { ?run ex:congestionLevel "low" }
+WHERE {
+  ?run a ex:SimulationRun ;
+       ex:invariantStatus "valid" ;
+       ex:odTti ?tti ;
+       ex:spillbackRatio ?sp .
+  FILTER (?tti <= 1.50 && ?sp <= 0.05)
+}""" .
+
+ex:R11 a ex:Rule ;
+    rdfs:label "R11" ;
+    ex:title "Фиксация ситуации перегрузки и обратного подпора"@ru ;
+    ex:scope ex:Scene_04_CongestionAnalysis ;
+    ex:precondition "Определён критический уровень заторов"@ru ;
+    ex:postAction "trigger_pigou_tuning_branch" ;
+    ex:priority 7 ;
+    ex:conflictStrategy "priority" ;
+    ex:source sn:RuleCongestionThresholds ;
+    ex:core """PREFIX ex: <http://traffic-core.bmstu.ru/kb#>
+INSERT { ?run ex:hasSituation ex:CongestionSpillbackSituation }
+WHERE {
+  ?run a ex:SimulationRun ;
+       ex:congestionLevel "critical" .
+}""" .
+
+ex:R12 a ex:Rule ;
+    rdfs:label "R12" ;
+    ex:title "Рекомендация включения налога Пигу (политика S) при критическом spillback"@ru ;
+    ex:scope ex:Scene_05b_PigouTuning ;
+    ex:precondition "Ситуация перегрузки при нулевом налоге Пигу"@ru ;
+    ex:postAction "suggest_policy_S_rerun" ;
+    ex:priority 7 ;
+    ex:conflictStrategy "priority" ;
+    ex:source sn:RulePigouTaxPolicy ;
+    ex:core """PREFIX ex: <http://traffic-core.bmstu.ru/kb#>
+INSERT { ?run ex:recommendation "Переключить политику маршрутизации на S (TRAFFIC_B3_PIGOU_MULT=1, Akcelik VDF=6) для снижения spillback и OD-TTI" }
+WHERE {
+  ?run a ex:SimulationRun ;
+       ex:hasSituation ex:CongestionSpillbackSituation ;
+       ex:usesPolicy ?pol .
+  ?pol ex:pigouMultiplier ?pm .
+  FILTER (?pm = 0.0)
+}""" .
+
+# --- БЛОК 3: Равновесие, оптимум SO и Цепочка 3 (R13–R18, конфликт R13 vs R14) ---
+
+ex:R13 a ex:Rule ;
+    rdfs:label "R13" ;
+    ex:title "Классификация режима системного оптимума (SO, HYP_MODE=2 или S, PIGOU>=1)"@ru ;
+    ex:scope ex:Scene_04_CongestionAnalysis ;
+    ex:precondition "Физические инварианты соблюдены, используется политика SO (HYP_MODE=2 или S)"@ru ;
+    ex:postAction "log_so_regime" ;
+    ex:priority 6 ;
+    ex:conflictStrategy "priority" ;
+    ex:source sn:RulePigouTaxPolicy ;
+    ex:core """PREFIX ex: <http://traffic-core.bmstu.ru/kb#>
+INSERT { ?run ex:equilibriumStatus "system_optimum_SO" }
+WHERE {
+  ?run a ex:SimulationRun ;
+       ex:invariantStatus "valid" ;
+       ex:usesPolicy ?pol .
+  ?pol ex:policyCode ?code ;
+       ex:pigouMultiplier ?pm .
+  FILTER ((?code = "HYP_MODE_2" || ?code = "S") && ?pm >= 1.0)
+}""" .
+
+ex:R14 a ex:Rule ;
+    rdfs:label "R14" ;
+    ex:title "Классификация пользовательского равновесия (UE) по разрыву Вардропа"@ru ;
+    ex:scope ex:Scene_04_CongestionAnalysis ;
+    ex:precondition "Физические инварианты соблюдены, wardrop_relative_gap < 0.05"@ru ;
+    ex:postAction "log_ue_regime" ;
+    ex:priority 4 ;
+    ex:conflictStrategy "priority" ;
+    ex:source sn:RulePigouTaxPolicy ;
+    ex:core """PREFIX ex: <http://traffic-core.bmstu.ru/kb#>
+INSERT { ?run ex:equilibriumStatus "user_equilibrium_UE" }
+WHERE {
+  ?run a ex:SimulationRun ;
+       ex:invariantStatus "valid" ;
+       ex:wardropGap ?wg .
+  FILTER (?wg < 0.05)
+}""" .
+
+ex:R15 a ex:Rule ;
+    rdfs:label "R15" ;
+    ex:title "Классификация неравновесного распределения потоков"@ru ;
+    ex:scope ex:Scene_04_CongestionAnalysis ;
+    ex:precondition "Физические инварианты соблюдены, wardrop_relative_gap >= 0.05"@ru ;
+    ex:postAction "log_non_equilibrium" ;
+    ex:priority 3 ;
+    ex:conflictStrategy "priority" ;
+    ex:source sn:RulePigouTaxPolicy ;
+    ex:core """PREFIX ex: <http://traffic-core.bmstu.ru/kb#>
+INSERT { ?run ex:equilibriumStatus "non_equilibrium" }
+WHERE {
+  ?run a ex:SimulationRun ;
+       ex:invariantStatus "valid" ;
+       ex:wardropGap ?wg .
+  FILTER (?wg >= 0.05)
+}""" .
+
+ex:R16 a ex:Rule ;
+    rdfs:label "R16" ;
+    ex:title "Фиксация ситуации достижения системного оптимума"@ru ;
+    ex:scope ex:Scene_05a_MCFBenchmark ;
+    ex:precondition "Режим SO и низкий уровень заторов"@ru ;
+    ex:postAction "log_so_situation" ;
+    ex:priority 6 ;
+    ex:conflictStrategy "priority" ;
+    ex:source sn:RuleBenchmarkComparison ;
+    ex:core """PREFIX ex: <http://traffic-core.bmstu.ru/kb#>
+INSERT { ?run ex:hasSituation ex:SystemOptimumAchievedSituation }
+WHERE {
+  ?run a ex:SimulationRun ;
+       ex:equilibriumStatus "system_optimum_SO" ;
+       ex:congestionLevel "low" .
+}""" .
+
+ex:R17 a ex:Rule ;
+    rdfs:label "R17" ;
+    ex:title "Утверждение оптимального прогона по верхней границе 24h Lagrangian MCF (K=64)"@ru ;
+    ex:scope ex:Scene_05a_MCFBenchmark ;
+    ex:precondition "Достигнут SO и finishedCount >= 50% от верхней границы пропускной способности C_max^SO = 2 588 351"@ru ;
+    ex:postAction "approve_optimal_run" ;
+    ex:priority 6 ;
+    ex:conflictStrategy "priority" ;
+    ex:source sn:RuleBenchmarkComparison ;
+    ex:core """PREFIX ex: <http://traffic-core.bmstu.ru/kb#>
+INSERT { ?run ex:auditVerdict "approved_optimal" }
+WHERE {
+  ?run a ex:SimulationRun ;
+       ex:hasSituation ex:SystemOptimumAchievedSituation ;
+       ex:finishedCount ?fc ;
+       ex:hasBound ?b .
+  ?b ex:mcfUpperBoundTrips ?mcf .
+  FILTER (?fc >= ?mcf * 0.50)
+}""" .
+
+ex:R18 a ex:Rule ;
+    rdfs:label "R18" ;
+    ex:title "Итоговая рекомендация по публикации эталонного прогона SO"@ru ;
+    ex:scope ex:Scene_06_PublishReport ;
+    ex:precondition "Вердикт аудита approved_optimal"@ru ;
+    ex:postAction "export_experiment_report" ;
+    ex:priority 5 ;
+    ex:conflictStrategy "priority" ;
+    ex:source sn:RuleBenchmarkComparison ;
+    ex:core """PREFIX ex: <http://traffic-core.bmstu.ru/kb#>
+INSERT { ?run ex:recommendation "Утвердить и опубликовать отчёт политики SO (HYP_MODE=2 / S): пропускная способность превышает 50% от теоретического потолка 24h Lagrangian MCF (2 588 351 поездок/сут)" }
+WHERE {
+  ?run a ex:SimulationRun ;
+       ex:auditVerdict "approved_optimal" .
+}""" .
+
+# --- БЛОК 4: Производительность, RAM и базовые вердикты (R19–R24) ---
+
+ex:R19 a ex:Rule ;
+    rdfs:label "R19" ;
+    ex:title "Критический дефицит запаса RAM для ОС"@ru ;
+    ex:scope ex:Scene_02_RunSim ;
+    ex:precondition "Известен свободный запас RAM ОС"@ru ;
+    ex:postAction "alert_ram_headroom" ;
+    ex:priority 8 ;
+    ex:conflictStrategy "priority" ;
+    ex:source sn:RuleRamHeadroom ;
+    ex:core """PREFIX ex: <http://traffic-core.bmstu.ru/kb#>
+INSERT { ?run ex:performanceStatus "ram_critical" }
+WHERE {
+  ?run a ex:SimulationRun ;
+       ex:ramHeadroomGb ?ram .
+  FILTER (?ram < 4.0)
+}""" .
+
+ex:R20 a ex:Rule ;
+    rdfs:label "R20" ;
+    ex:title "Штатная производительность (Avg TPS >= 10.0 и запас RAM в норме)"@ru ;
+    ex:scope ex:Scene_02_RunSim ;
+    ex:precondition "Известны Avg TPS и запас RAM ОС"@ru ;
+    ex:postAction "log_performance_ok" ;
+    ex:priority 5 ;
+    ex:conflictStrategy "priority" ;
+    ex:source sn:RuleRamHeadroom ;
+    ex:core """PREFIX ex: <http://traffic-core.bmstu.ru/kb#>
+INSERT { ?run ex:performanceStatus "optimal_tps_ram" }
+WHERE {
+  ?run a ex:SimulationRun ;
+       ex:ramHeadroomGb ?ram ;
+       ex:avgTps ?tps .
+  FILTER (?ram >= 4.0 && ?tps >= 10.0)
+}""" .
+
+ex:R21 a ex:Rule ;
+    rdfs:label "R21" ;
+    ex:title "Снижение скорости симуляции Avg TPS ниже целевого порога 10.0"@ru ;
+    ex:scope ex:Scene_02_RunSim ;
+    ex:precondition "Запас RAM в норме, но Avg TPS < 10.0"@ru ;
+    ex:postAction "log_low_tps" ;
+    ex:priority 6 ;
+    ex:conflictStrategy "priority" ;
+    ex:source sn:RuleRamHeadroom ;
+    ex:core """PREFIX ex: <http://traffic-core.bmstu.ru/kb#>
+INSERT { ?run ex:performanceStatus "low_tps" }
+WHERE {
+  ?run a ex:SimulationRun ;
+       ex:ramHeadroomGb ?ram ;
+       ex:avgTps ?tps .
+  FILTER (?ram >= 4.0 && ?tps < 10.0)
+}""" .
+
+ex:R22 a ex:Rule ;
+    rdfs:label "R22" ;
+    ex:title "Рекомендация оптимизации памяти при дефиците RAM"@ru ;
+    ex:scope ex:Scene_02_RunSim ;
+    ex:precondition "Зафиксирован статус ram_critical"@ru ;
+    ex:postAction "notify_simulation_engineer" ;
+    ex:priority 7 ;
+    ex:conflictStrategy "priority" ;
+    ex:source sn:RuleRamHeadroom ;
+    ex:core """PREFIX ex: <http://traffic-core.bmstu.ru/kb#>
+INSERT { ?run ex:recommendation "Снизить размер пула активных агентов и проверить буферы VolumeManager (rolling_edge_occupancy) для сохранения запаса RAM ОС" }
+WHERE {
+  ?run a ex:SimulationRun ;
+       ex:performanceStatus "ram_critical" .
+}""" .
+
+ex:R23 a ex:Rule ;
+    rdfs:label "R23" ;
+    ex:title "Фиксация штатной ситуации симуляции"@ru ;
+    ex:scope ex:Scene_06_PublishReport ;
+    ex:precondition "Инварианты соблюдены, производительность и заторы в норме"@ru ;
+    ex:postAction "log_normal_situation" ;
+    ex:priority 4 ;
+    ex:conflictStrategy "priority" ;
+    ex:source sn:RuleBenchmarkComparison ;
+    ex:core """PREFIX ex: <http://traffic-core.bmstu.ru/kb#>
+INSERT { ?run ex:hasSituation ex:NormalSimulationSituation }
+WHERE {
+  ?run a ex:SimulationRun ;
+       ex:invariantStatus "valid" ;
+       ex:performanceStatus "optimal_tps_ram" ;
+       ex:congestionLevel "low" .
+}""" .
+
+ex:R24 a ex:Rule ;
+    rdfs:label "R24" ;
+    ex:title "Утверждение базового прогона пользовательского равновесия (UE)"@ru ;
+    ex:scope ex:Scene_06_PublishReport ;
+    ex:precondition "Инварианты соблюдены и достигнуто пользовательское равновесие UE"@ru ;
+    ex:postAction "approve_ue_baseline" ;
+    ex:priority 4 ;
+    ex:conflictStrategy "priority" ;
+    ex:source sn:RulePigouTaxPolicy ;
+    ex:core """PREFIX ex: <http://traffic-core.bmstu.ru/kb#>
+INSERT { ?run ex:auditVerdict "approved_ue_baseline" }
+WHERE {
+  ?run a ex:SimulationRun ;
+       ex:invariantStatus "valid" ;
+       ex:equilibriumStatus "user_equilibrium_UE" .
+}""" .
+
+# --- БЛОК 5: Условия Коффмана, Гейты доказательности, Дефекты и Конфигурации (R25–R34) ---
+
+ex:R25 a ex:Rule ;
+    rdfs:label "R25" ;
+    ex:title "Нарушение 3-го условия Коффмана (неперераспределяемость) при legacy_teleport"@ru ;
+    ex:scope ex:Scene_03_InvariantAudit ;
+    ex:precondition "Конфигурация запуска использует легаси-телепорт"@ru ;
+    ex:postAction "flag_coffman_no_preemption_violation" ;
+    ex:priority 10 ;
+    ex:conflictStrategy "priority" ;
+    ex:source sn:CoffmanDeadlockConditions ;
+    ex:core """PREFIX ex: <http://traffic-core.bmstu.ru/kb#>
+INSERT { ?run ex:invariantStatus "violated_coffman_no_preemption" }
+WHERE {
+  ?run a ex:SimulationRun ;
+       ex:hasConfig ?cfg .
+  ?cfg ex:conflictResolution "legacy_teleport" .
+}""" .
+
+ex:R26 a ex:Rule ;
+    rdfs:label "R26" ;
+    ex:title "Подтверждение безтелепортного разрешения циклов Коффмана (PIBT/CAP)"@ru ;
+    ex:scope ex:Scene_03_InvariantAudit ;
+    ex:precondition "Конфигурация использует PIBT или CAP и teleports = 0"@ru ;
+    ex:postAction "log_coffman_strict_mode" ;
+    ex:priority 6 ;
+    ex:conflictStrategy "priority" ;
+    ex:source sn:CoffmanDeadlockConditions ;
+    ex:core """PREFIX ex: <http://traffic-core.bmstu.ru/kb#>
+INSERT { ?run ex:checkedByGate ex:Gate_1_Invariants }
+WHERE {
+  ?run a ex:SimulationRun ;
+       ex:teleports 0 ;
+       ex:routesFailed 0 ;
+       ex:timeAccountingErrorSec 0.0 ;
+       ex:hasConfig ?cfg .
+  ?cfg ex:conflictResolution ?cr .
+  FILTER (?cr = "PIBT" || ?cr = "CAP")
+}""" .
+
+ex:R27 a ex:Rule ;
+    rdfs:label "R27" ;
+    ex:title "Прохождение Gate 3: попадание в доказанную вилку СО [681 522, 2 588 351]"@ru ;
+    ex:scope ex:Scene_05a_MCFBenchmark ;
+    ex:precondition "Gate 1 пройден, суточный прогон Казани 100%"@ru ;
+    ex:postAction "log_gate3_passed" ;
+    ex:priority 6 ;
+    ex:conflictStrategy "priority" ;
+    ex:source sn:EvidenceGateConcept ;
+    ex:core """PREFIX ex: <http://traffic-core.bmstu.ru/kb#>
+INSERT { ?run ex:checkedByGate ex:Gate_3_City70kPairwise }
+WHERE {
+  ?run a ex:SimulationRun ;
+       ex:checkedByGate ex:Gate_1_Invariants ;
+       ex:finishedCount ?fc ;
+       ex:hasBound ?b .
+  ?b ex:mcfUpperBoundTrips ?mcf .
+  FILTER (?fc >= 681522 && ?fc <= ?mcf)
+}""" .
+
+ex:R28 a ex:Rule ;
+    rdfs:label "R28" ;
+    ex:title "Предупреждение о превышении потолка MCF (требуется проверка длительности > 24ч)"@ru ;
+    ex:scope ex:Scene_05a_MCFBenchmark ;
+    ex:precondition "finishedCount > mcfUpperBoundTrips"@ru ;
+    ex:postAction "warn_mcf_ceiling_exceeded" ;
+    ex:priority 7 ;
+    ex:conflictStrategy "priority" ;
+    ex:source sn:EvidenceGateConcept ;
+    ex:core """PREFIX ex: <http://traffic-core.bmstu.ru/kb#>
+INSERT { ?run ex:recommendation "Проверить длительность прогона (24ч vs 72ч): число поездок превышает суточный потолок 24h Lagrangian MCF (2 588 351)" }
+WHERE {
+  ?run a ex:SimulationRun ;
+       ex:finishedCount ?fc ;
+       ex:hasBound ?b .
+  ?b ex:mcfUpperBoundTrips ?mcf .
+  FILTER (?fc > ?mcf)
+}""" .
+
+ex:R29 a ex:Rule ;
+    rdfs:label "R29" ;
+    ex:title "Автоматическое отклонение прогона при критическом дефекте (invalidates_run)"@ru ;
+    ex:scope ex:Scene_07_InvariantViolation ;
+    ex:precondition "К прогону привязан дефект со статусом invalidates_run"@ru ;
+    ex:postAction "block_report_publication" ;
+    ex:priority 10 ;
+    ex:conflictStrategy "priority" ;
+    ex:source sn:RuleZeroTeleports ;
+    ex:core """PREFIX ex: <http://traffic-core.bmstu.ru/kb#>
+INSERT { ?run ex:auditVerdict "rejected" }
+WHERE {
+  ?run a ex:SimulationRun ;
+       ex:hasDefect ?d .
+  ?d ex:validityImpact "invalidates_run" .
+}""" .
+
+ex:R30 a ex:Rule ;
+    rdfs:label "R30" ;
+    ex:title "Рекомендация устранения дефекта деградации СО (degrades_so)"@ru ;
+    ex:scope ex:Scene_05b_PigouTuning ;
+    ex:precondition "К прогону привязан дефект с влиянием degrades_so"@ru ;
+    ex:postAction "notify_simulation_engineer" ;
+    ex:priority 7 ;
+    ex:conflictStrategy "priority" ;
+    ex:source sn:RuleCongestionThresholds ;
+    ex:core """PREFIX ex: <http://traffic-core.bmstu.ru/kb#>
+INSERT { ?run ex:recommendation "Устранить дефект деградации системного оптимума (проверить лимит перепробега limit_cs, фильтр CanEnter и форму Akcelik VDF=6)" }
+WHERE {
+  ?run a ex:SimulationRun ;
+       ex:hasDefect ?d .
+  ?d ex:validityImpact "degrades_so" .
+}""" .
+
+ex:R31 a ex:Rule ;
+    rdfs:label "R31" ;
+    ex:title "Диагностическая отметка близости к 1-му принципу Вардропа (wardrop_relative_gap < 0.05)"@ru ;
+    ex:scope ex:Scene_04_CongestionAnalysis ;
+    ex:precondition "Инварианты соблюдены и wardropGap < 0.05"@ru ;
+    ex:postAction "log_wardrop_converged" ;
+    ex:priority 4 ;
+    ex:conflictStrategy "priority" ;
+    ex:source sn:RulePigouTaxPolicy ;
+    ex:core """PREFIX ex: <http://traffic-core.bmstu.ru/kb#>
+INSERT { ?run ex:recommendation "Диагностическая отметка: малый разрыв Вардропа (wardrop_relative_gap < 0.05); основная оценка ведётся по пропускной способности и TTT" }
+WHERE {
+  ?run a ex:SimulationRun ;
+       ex:invariantStatus "valid" ;
+       ex:wardropGap ?wg .
+  FILTER (?wg < 0.05)
+}""" .
+
+ex:R32 a ex:Rule ;
+    rdfs:label "R32" ;
+    ex:title "Контроль режима замкнутого пула (closed_loop) для сравнения пропускной способности"@ru ;
+    ex:scope ex:Scene_01_InitConfig ;
+    ex:precondition "Конфигурация запуска использует closed_loop"@ru ;
+    ex:postAction "log_closed_loop_mode" ;
+    ex:priority 4 ;
+    ex:conflictStrategy "priority" ;
+    ex:source sn:EvidenceGateConcept ;
+    ex:core """PREFIX ex: <http://traffic-core.bmstu.ru/kb#>
+INSERT { ?run ex:checkedByGate ex:Gate_0_FieldOnly }
+WHERE {
+  ?run a ex:SimulationRun ;
+       ex:hasConfig ?cfg .
+  ?cfg ex:spawnMode "closed_loop" .
+}""" .
+
+ex:R33 a ex:Rule ;
+    rdfs:label "R33" ;
+    ex:title "Контроль открытой ленты спроса (open_loop_demand_tape) как перспективного этапа"@ru ;
+    ex:scope ex:Scene_01_InitConfig ;
+    ex:precondition "Конфигурация запуска использует open_loop_demand_tape"@ru ;
+    ex:postAction "log_open_loop_mode" ;
+    ex:priority 4 ;
+    ex:conflictStrategy "priority" ;
+    ex:source sn:ModelAssumption ;
+    ex:core """PREFIX ex: <http://traffic-core.bmstu.ru/kb#>
+INSERT { ?run ex:recommendation "Прогон относится к режиму открытой ленты (open_loop_demand_tape) и оценивается отдельно от замкнутого пула" }
+WHERE {
+  ?run a ex:SimulationRun ;
+       ex:hasConfig ?cfg .
+  ?cfg ex:spawnMode "open_loop_demand_tape" .
+}""" .
+
+ex:R34 a ex:Rule ;
+    rdfs:label "R34" ;
+    ex:title "Рекомендация включения pibt_fail_cache при низком TPS и активном PIBT"@ru ;
+    ex:scope ex:Scene_02_RunSim ;
+    ex:precondition "Низкий Avg TPS при использовании PIBT"@ru ;
+    ex:postAction "suggest_pibt_fail_cache" ;
+    ex:priority 6 ;
+    ex:conflictStrategy "priority" ;
+    ex:source sn:RuleRamHeadroom ;
+    ex:core """PREFIX ex: <http://traffic-core.bmstu.ru/kb#>
+INSERT { ?run ex:recommendation "Проверить активацию pibt_fail_cache (cooldown 30 с, коммит 56f8096) для снижения затрат PIBT (pibt_ms)" }
+WHERE {
+  ?run a ex:SimulationRun ;
+       ex:performanceStatus "low_tps" ;
+       ex:hasConfig ?cfg .
+  ?cfg ex:conflictResolution "PIBT" .
+}""" .

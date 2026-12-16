@@ -1,0 +1,2197 @@
+@prefix ex: <http://traffic-core.bmstu.ru/kb#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix sn: <http://traffic-core.bmstu.ru/sn#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+ex:Assumption_NoGlobalSOFor3DField a ex:Assumption ;
+    rdfs:label "Допущение: недоказанность глобального SO для 3D-поля OracleFieldRouter"@ru ;
+    ex:createdAt "2026-12-16T01:20:00+00:00"^^xsd:dateTime ;
+    ex:formalStatement "Пространственное поле без временной оси и RouteTemporal не являются сертификатом динамического 2-го принципа Вардропа." ;
+    ex:mapsToConcept sn:ModelAssumption ;
+    ex:modifiedBy "kb-architect" .
+
+ex:Assumption_NoLaneChanging1D a ex:Assumption ;
+    rdfs:label "Допущение: 1D-мезоскопика без микроскопической смены полос и обгонов"@ru ;
+    ex:createdAt "2026-12-16T01:20:00+00:00"^^xsd:dateTime ;
+    ex:formalStatement "Нет моделирования обгонов, смен полос и отдельного статуса парковки (AgentStatus::INACTIVE объединяет невышедших и финишировавших)." ;
+    ex:mapsToConcept sn:ModelAssumption ;
+    ex:modifiedBy "kb-architect" .
+
+ex:Assumption_NoNIIAT2018Matrix a ex:Assumption ;
+    rdfs:label "Допущение: отсутствие публичной матрицы OD в отчёте НИИАТ 2018"@ru ;
+    ex:createdAt "2026-12-16T01:20:00+00:00"^^xsd:dateTime ;
+    ex:formalStatement "Локальная сверка трёх выгрузок НИИАТ 2018 подтвердила отсутствие численной матрицы автомобильных корреспонденций (только картограммы и агрегаты)." ;
+    ex:mapsToConcept sn:ModelAssumption ;
+    ex:modifiedBy "kb-architect" .
+
+ex:Assumption_OsmPbfProvenance a ex:Assumption ;
+    rdfs:label "Допущение: неполнота первичного PBF-провенанса графа Казани"@ru ;
+    ex:createdAt "2026-12-16T01:20:00+00:00"^^xsd:dateTime ;
+    ex:formalStatement "Зафиксирован производный csr.bin (160 689 сегментов, 444 626 переходов, SHA-256 9fc129f7...), первичный PBF-снимок с датой в аудите №3652 не предъявлен." ;
+    ex:mapsToConcept sn:ModelAssumption ;
+    ex:modifiedBy "kb-architect" .
+
+ex:Assumption_ProfileSeparation a ex:Assumption ;
+    rdfs:label "Допущение: строгий запрет переноса ALIGNED_SHADOW на NATIVE_RD3 и 139 250 на r14"@ru ;
+    ex:createdAt "2026-12-16T01:20:00+00:00"^^xsd:dateTime ;
+    ex:formalStatement "Запрещено переносить вердикт с теневого стенда на нативный NATIVE_RD3; однозаявочное расслабление справедливо только для Step(1), но не для Run()." ;
+    ex:mapsToConcept sn:ModelAssumption ;
+    ex:modifiedBy "kb-architect" ;
+    skos:hiddenLabel "NATIVE_RD3, ALIGNED_SHADOW, ABLATION_VARIANT" .
+
+ex:BUG_01_FifoOvertake a ex:Defect ;
+    rdfs:label "BUG-01: Обгон в однополосной очереди FIFO (kinematics_system.hpp)"@ru ;
+    ex:createdAt "2026-11-27T12:00:00+00:00"^^xsd:dateTime ;
+    ex:defectCause "Машина b выезжала на свободный сегмент G в t=3 мимо ожидающей головы a" ;
+    ex:defectStatus "fixed_sha_583c30a6" ;
+    ex:mapsToConcept sn:SimulationDefect ;
+    ex:modifiedBy "kb-architect" ;
+    ex:validityImpact "invalidates_run" .
+
+ex:BUG_02_HyperbolicClipDerivative a ex:Defect ;
+    rdfs:label "BUG-02: Искажение производной на участке обрезки hyperbolic_cost.hpp"@ru ;
+    ex:createdAt "2026-11-27T12:00:00+00:00"^^xsd:dateTime ;
+    ex:defectCause "Обрезка задержки до 8*t0 при налоге 16*t0 давала цену 24*t0 при фактической производной 8*t0" ;
+    ex:defectStatus "fixed_vdf6" ;
+    ex:mapsToConcept sn:SimulationDefect ;
+    ex:modifiedBy "kb-architect" ;
+    ex:validityImpact "degrades_so" .
+
+ex:BUG_03_VirtualBufferDistortion a ex:Defect ;
+    rdfs:label "BUG-03: Искажение пропускной способности виртуальным буфером (60.4% виртуальных завершений)"@ru ;
+    ex:createdAt "2026-12-16T02:00:00+00:00"^^xsd:dateTime ;
+    ex:defectCause "Легаси-режим deadlock.mode=0 переводил заблокированные машины в виртуальный слой" ;
+    ex:defectStatus "fixed_zero_teleports" ;
+    ex:mapsToConcept sn:SimulationDefect ;
+    ex:modifiedBy "kb-architect" ;
+    ex:validityImpact "invalidates_run" .
+
+ex:BUG_04_ClippedDavidsonJump a ex:Defect ;
+    rdfs:label "BUG-04: Разрыв производной на участке обрезки clipped-Davidson (8*t0)"@ru ;
+    ex:createdAt "2026-12-16T02:00:00+00:00"^^xsd:dateTime ;
+    ex:defectCause "Жёсткое ограничение задержки сверху искажало маржинальную цену Пигу" ;
+    ex:defectStatus "fixed_akcelik_vdf6" ;
+    ex:mapsToConcept sn:SimulationDefect ;
+    ex:modifiedBy "kb-architect" ;
+    ex:validityImpact "degrades_so" .
+
+ex:BUG_05_OracleVolumeBucketDrift a ex:Defect ;
+    rdfs:label "BUG-05: Фазовый дрейф ETA при поагентном бронировании VolumeBuckets в Оракуле"@ru ;
+    ex:createdAt "2026-12-16T02:00:00+00:00"^^xsd:dateTime ;
+    ex:defectCause "Несогласованность прогнозного и фактического времени прибытия агентов" ;
+    ex:defectStatus "fixed_1edge_vres" ;
+    ex:mapsToConcept sn:SimulationDefect ;
+    ex:modifiedBy "kb-architect" ;
+    ex:validityImpact "degrades_so" .
+
+ex:BUG_06_MprDisableIdleThreads a ex:Defect ;
+    rdfs:label "BUG-06: Простой 8 потоков router_pool_ при отключённом MPR (утилизация 1 ядра)"@ru ;
+    ex:createdAt "2026-12-01T12:00:00+00:00"^^xsd:dateTime ;
+    ex:defectCause "Step(1.0) однопоточен, пул маршрутизатора простаивал при DisableMpr" ;
+    ex:defectStatus "mitigated_fast_series" ;
+    ex:mapsToConcept sn:SimulationDefect ;
+    ex:modifiedBy "kb-architect" ;
+    ex:validityImpact "degrades_performance" .
+
+ex:BUG_07_MaxRoutePath128 a ex:Defect ;
+    rdfs:label "BUG-07: Обрезка длинных межрайонных маршрутов при TRAFFIC_MAX_ROUTE_PATH=128 (~32% потерь)"@ru ;
+    ex:createdAt "2026-12-16T02:00:00+00:00"^^xsd:dateTime ;
+    ex:defectCause "Буфер маршрута 128 сегментов не вмещал длинные пути >10-15 км на полном 160k графе" ;
+    ex:defectStatus "fixed_2048" ;
+    ex:mapsToConcept sn:SimulationDefect ;
+    ex:modifiedBy "kb-architect" ;
+    ex:validityImpact "invalidates_run" .
+
+ex:BUG_08_Slice10pctMissingCenter a ex:Defect ;
+    rdfs:label "BUG-08: Потеря Вахитовского центра Казани в географическом срезе 10% v1"@ru ;
+    ex:createdAt "2026-12-16T02:00:00+00:00"^^xsd:dateTime ;
+    ex:defectCause "Окно долготы [49.18, 49.40] отрезало центр города (lon 49.1221), оставив окраину" ;
+    ex:defectStatus "fixed_full_graph_ep1620" ;
+    ex:mapsToConcept sn:SimulationDefect ;
+    ex:modifiedBy "kb-architect" ;
+    ex:validityImpact "invalidates_run" .
+
+ex:BUG_09_PibtSpike2922s a ex:Defect ;
+    rdfs:label "BUG-09: Всплеск времени PIBT (pibt_ms = 2922 с) при макро-блокировке"@ru ;
+    ex:createdAt "2026-12-08T12:00:00+00:00"^^xsd:dateTime ;
+    ex:defectCause "Каскадный бэктрекинг PIBT на сверхплотных циклах ожидания" ;
+    ex:defectStatus "fixed_pibt_v5" ;
+    ex:mapsToConcept sn:SimulationDefect ;
+    ex:modifiedBy "kb-architect" ;
+    ex:validityImpact "degrades_performance" .
+
+ex:BUG_10_DetourOverrunHitJam a ex:Defect ;
+    rdfs:label "BUG-10: Перепробег маршрутов 1.89x/2.36x и hit_jam_rate = 58.1%"@ru ;
+    ex:createdAt "2026-12-08T12:00:00+00:00"^^xsd:dateTime ;
+    ex:defectCause "Агрессивные объезды без ограничения limit_cs и без фильтра CanEnter" ;
+    ex:defectStatus "fixed_v5_bbfda56" ;
+    ex:mapsToConcept sn:SimulationDefect ;
+    ex:modifiedBy "kb-architect" ;
+    ex:validityImpact "degrades_so" .
+
+ex:BUG_11_SurvivorshipBias a ex:Defect ;
+    rdfs:label "BUG-11: Ошибка выжившего (Survivorship Bias) в метриках незавершённых поездок"@ru ;
+    ex:createdAt "2026-12-10T12:00:00+00:00"^^xsd:dateTime ;
+    ex:defectCause "Оценка среднего времени только по финишировавшим без учёта застрявших агентов" ;
+    ex:defectStatus "fixed_ttt_cohort" ;
+    ex:mapsToConcept sn:SimulationDefect ;
+    ex:modifiedBy "kb-architect" ;
+    ex:validityImpact "invalidates_comparison" .
+
+ex:BUG_12_MarginalMultZero a ex:Defect ;
+    rdfs:label "BUG-12: Обнуление маржинальной надбавки (MARGINAL_MULT=0) в ep1620_B2_real_akcelik_ue_enr"@ru ;
+    ex:createdAt "2026-12-13T12:00:00+00:00"^^xsd:dateTime ;
+    ex:defectCause "Некорректная передача флага маржинального множителя в профиле вечернего пика" ;
+    ex:defectStatus "fixed" ;
+    ex:mapsToConcept sn:SimulationDefect ;
+    ex:modifiedBy "kb-architect" ;
+    ex:validityImpact "invalidates_run" .
+
+ex:BUG_13_TimeErrMissingDetails a ex:Defect ;
+    rdfs:label "BUG-13: Невязка учёта времени time_err (детали локализации: [ИНФА УТЕРЯНА])"@ru ;
+    ex:createdAt "2026-12-16T01:20:00+00:00"^^xsd:dateTime ;
+    ex:defectCause "Зафиксирована в сводке дефектов; точный коммит/трасса в архиве помечены [ИНФА УТЕРЯНА]" ;
+    ex:defectStatus "info_lost_in_archive" ;
+    ex:mapsToConcept sn:SimulationDefect ;
+    ex:modifiedBy "kb-architect" ;
+    ex:validityImpact "invalidates_run" .
+
+ex:BUG_14_AtomicDraftCopyOverhead a ex:Defect ;
+    rdfs:label "BUG-14: Избыточное копирование draft_live/draft_queue (~321k атомарных копий/тик)"@ru ;
+    ex:createdAt "2026-12-16T02:00:00+00:00"^^xsd:dateTime ;
+    ex:defectCause "Полное копирование массивов объёмов на каждом такте симуляции" ;
+    ex:defectStatus "fixed_sim_core_opt" ;
+    ex:mapsToConcept sn:SimulationDefect ;
+    ex:modifiedBy "kb-architect" ;
+    ex:validityImpact "degrades_performance" .
+
+ex:BUG_15_StrictFifoGeometryRebuild a ex:Defect ;
+    rdfs:label "BUG-15: Лишние перестроения StrictFifoGeometry::Build на каждом шаге"@ru ;
+    ex:createdAt "2026-12-16T02:00:00+00:00"^^xsd:dateTime ;
+    ex:defectCause "Повторный расчёт неизменной геометрии очереди внутри горячего цикла Step" ;
+    ex:defectStatus "fixed_sim_core_opt" ;
+    ex:mapsToConcept sn:SimulationDefect ;
+    ex:modifiedBy "kb-architect" ;
+    ex:validityImpact "degrades_performance" .
+
+ex:BUG_16_OrToAndCondition a ex:Defect ;
+    rdfs:label "BUG-16: Логическая ошибка условия перемаршрутизации (OR вместо AND)"@ru ;
+    ex:createdAt "2026-12-14T12:00:00+00:00"^^xsd:dateTime ;
+    ex:defectCause "Ошибочный логический оператор OR->AND вызывал избыточные перестроения маршрута" ;
+    ex:defectStatus "fixed" ;
+    ex:mapsToConcept sn:SimulationDefect ;
+    ex:modifiedBy "kb-architect" ;
+    ex:validityImpact "degrades_so" .
+
+ex:BUG_17_ShadowToNativeTransfer a ex:Defect ;
+    rdfs:label "BUG-17: Риск неправомерного переноса вердикта ALIGNED_SHADOW на NATIVE_RD3"@ru ;
+    ex:createdAt "2026-12-16T02:00:00+00:00"^^xsd:dateTime ;
+    ex:defectCause "Теневой стенд менял 6 элементов физической семантики относительно нативного ядра" ;
+    ex:defectStatus "mitigated_profile_separation" ;
+    ex:mapsToConcept sn:SimulationDefect ;
+    ex:modifiedBy "kb-architect" ;
+    ex:validityImpact "invalidates_comparison" .
+
+ex:BUG_18_InactiveStatusAmbiguity a ex:Defect ;
+    rdfs:label "BUG-18: Неоднозначность AgentStatus::INACTIVE (невышедшие и финишировавшие вместе)"@ru ;
+    ex:createdAt "2026-12-16T02:00:00+00:00"^^xsd:dateTime ;
+    ex:defectCause "Отсутствие отдельного статуса парковки между повторными поездками одного ID" ;
+    ex:defectStatus "documented_assumption" ;
+    ex:mapsToConcept sn:SimulationDefect ;
+    ex:modifiedBy "kb-architect" ;
+    ex:validityImpact "degrades_observability" .
+
+ex:BUG_19_PibtPrematureBreak a ex:Defect ;
+    rdfs:label "BUG-19: Преждевременный break по первому тупиковому выходу в PIBT"@ru ;
+    ex:createdAt "2026-12-16T02:00:00+00:00"^^xsd:dateTime ;
+    ex:defectCause "Остановка перебора свободных исходящих сегментов до проверки всех выходов (v1, v2, v3)" ;
+    ex:defectStatus "fixed_fast12" ;
+    ex:mapsToConcept sn:SimulationDefect ;
+    ex:modifiedBy "kb-architect" ;
+    ex:validityImpact "degrades_throughput" .
+
+ex:Breaker_CAP_PhysicalDetour a ex:DeadlockBreaker ;
+    rdfs:label "Механизм 2: Физический объезд CAP (StrictCapDetector + ProcessStrictCap)"@ru ;
+    ex:createdAt "2026-12-16T01:38:00+00:00"^^xsd:dateTime ;
+    ex:formalStatement "Разрывает круговое ожидание без телепортов: переводит FIFO-голову SCC на физический участок ожидания H (523 из 160 689 сегментов Казани); доказан сертификат L=U=5 (сборка №3816)." ;
+    ex:mapsToConcept sn:DeadlockResolutionMechanism ;
+    ex:modifiedBy "kb-architect" ;
+    skos:hiddenLabel "StrictCapDetector, ProcessStrictCap, CAP" .
+
+ex:Breaker_LegacyTeleportSUMO a ex:DeadlockBreaker ;
+    rdfs:label "Механизм 1: Легаси-телепорт / виртуальный буфер (SUMO-подход, deadlock.mode=0)"@ru ;
+    ex:createdAt "2026-12-16T01:38:00+00:00"^^xsd:dateTime ;
+    ex:formalStatement "Нарушает неперераспределяемость: снимает агента в виртуальный слой (max(1.3 м/с, v_hyperbolic), возврат при <70%) или телепортирует; в kazan_48h_512 давало 60.4% виртуальных завершений — невалидно для строгого SO." ;
+    ex:mapsToConcept sn:DeadlockResolutionMechanism ;
+    ex:modifiedBy "kb-architect" ;
+    skos:hiddenLabel "deadlock.mode=0, T=130s, virtual_buffer" .
+
+ex:Breaker_MesoscopicPIBT a ex:DeadlockBreaker ;
+    rdfs:label "Механизм 3: Мезоскопический PIBT с направленным уступом и кэшированием отказов"@ru ;
+    ex:createdAt "2026-12-16T01:38:00+00:00"^^xsd:dateTime ;
+    ex:formalStatement "Отличия от оригинального MAPF PIBT Окумуры: (1) многоместные сегменты storage_cap_e>=1 с FIFO и spillback S1; (2) направленный уступ GuidedPibtYieldOnS1 с полным обходом выходов (BUG-09) и кэшем pibt_fail_cache (30 с, коммит 56f8096, снижение pibt_ms с 2922 с до 137-165 с/сут); (3) связка с Max-Pressure Merge (occ/cap). Формальная таблица глубины рекурсии относительно Okumura 2019/2022: [ИНФА УТЕРЯНА]." ;
+    ex:mapsToConcept sn:PibtMesoscopicAdaptation ;
+    ex:modifiedBy "kb-architect" ;
+    skos:hiddenLabel "StepStrictPriorityRoundV2, PIBT-v5, GuidedPibtYieldOnS1, 56f8096" .
+
+ex:Coffman_1_MutualExclusion a ex:CoffmanCondition ;
+    rdfs:label "Условие Коффмана 1: Взаимное исключение (Mutual Exclusion)"@ru ;
+    ex:createdAt "2026-12-16T01:38:00+00:00"^^xsd:dateTime ;
+    ex:formalStatement "Каждый слот вместимости дорожного сегмента (storage_cap_e) в такт занят не более чем одним агентом (live_volumes + queue_volumes <= storage_cap_e)." ;
+    ex:mapsToConcept sn:CoffmanDeadlockConditions ;
+    ex:modifiedBy "kb-architect" .
+
+ex:Coffman_2_HoldAndWait a ex:CoffmanCondition ;
+    rdfs:label "Условие Коффмана 2: Удержание и ожидание (Hold and Wait)"@ru ;
+    ex:createdAt "2026-12-16T01:38:00+00:00"^^xsd:dateTime ;
+    ex:formalStatement "Агент в голове FIFO-очереди на стоп-линии удерживает слот на текущем сегменте u и ждёт освобождения целевого сегмента v (CanEnter(v) == false)." ;
+    ex:mapsToConcept sn:CoffmanDeadlockConditions ;
+    ex:modifiedBy "kb-architect" .
+
+ex:Coffman_3_NoPreemption a ex:CoffmanCondition ;
+    rdfs:label "Условие Коффмана 3: Неперераспределяемость (No Preemption)"@ru ;
+    ex:createdAt "2026-12-16T01:38:00+00:00"^^xsd:dateTime ;
+    ex:formalStatement "В строгом физическом режиме (teleports=0, virtual_buffer=0) запрещено принудительно телепортировать агента или обгонять голову FIFO." ;
+    ex:mapsToConcept sn:CoffmanDeadlockConditions ;
+    ex:modifiedBy "kb-architect" .
+
+ex:Coffman_4_CircularWait a ex:CoffmanCondition ;
+    rdfs:label "Условие Коффмана 4: Круговое ожидание (Circular Wait, AND по держателям SCC)"@ru ;
+    ex:createdAt "2026-12-16T01:38:00+00:00"^^xsd:dateTime ;
+    ex:formalStatement "В графе wait-for возникает замкнутое ядро (SCC), где ВСЕ реальные держатели слотов на целевых рёбрах (условие AND, не OR — BUG-16) не могут выйти самостоятельно." ;
+    ex:mapsToConcept sn:CoffmanDeadlockConditions ;
+    ex:modifiedBy "kb-architect" .
+
+ex:CongestionSpillbackSituation a owl:Class ;
+    rdfs:label "Перегрузка сети и обратный подпор (spillback)"@ru ;
+    ex:createdAt "2026-09-01T10:00:00+00:00"^^xsd:dateTime ;
+    ex:frameKind "situation" ;
+    ex:isAtypical false ;
+    ex:mapsToConcept sn:MetricCongestion ;
+    ex:modifiedBy "kb-architect" ;
+    rdfs:subClassOf ex:Situation .
+
+ex:Defect_CoffmanDeadlock a ex:Defect ;
+    rdfs:label "Дефект: клинч Коффмана / макро-затор без PIBT-v5"@ru ;
+    ex:createdAt "2026-12-16T00:45:00+00:00"^^xsd:dateTime ;
+    ex:defectCause "Циклическое ожидание освобождения полос при отключённом StrictCapDetector / PIBT-v5" ;
+    ex:defectStatus "mitigated_by_pibt_v5" ;
+    ex:mapsToConcept sn:SimulationDefect ;
+    ex:modifiedBy "kb-architect" ;
+    ex:validityImpact "degrades_throughput" .
+
+ex:Defect_ForecastOscillation a ex:Defect ;
+    rdfs:label "Дефект: осцилляция и фантомные пробки (QueryNextHop / 3-Hop vres)"@ru ;
+    ex:createdAt "2026-12-16T00:45:00+00:00"^^xsd:dateTime ;
+    ex:defectCause "Перестроение маршрута на каждом ребре (QueryNextHop) или агрессивный 3-Hop vres вызывали колебания потока" ;
+    ex:defectStatus "fixed_compressed_path" ;
+    ex:mapsToConcept sn:SimulationDefect ;
+    ex:modifiedBy "kb-architect" ;
+    ex:validityImpact "degrades_so" .
+
+ex:Defect_RoutePathTruncation a ex:Defect ;
+    rdfs:label "Дефект: обрезка длинных маршрутов (#5089, MAX_ROUTE_PATH=128)"@ru ;
+    ex:createdAt "2026-12-16T00:45:00+00:00"^^xsd:dateTime ;
+    ex:defectCause "Ограничение TRAFFIC_MAX_ROUTE_PATH=128 обрезало ~32% длинных маршрутов на графе Казани" ;
+    ex:defectStatus "fixed_2048" ;
+    ex:mapsToConcept sn:SimulationDefect ;
+    ex:modifiedBy "kb-architect" ;
+    ex:validityImpact "invalidates_run" .
+
+ex:Defect_TimeBalanceDrift a ex:Defect ;
+    rdfs:label "Дефект: расхождение баланса времени / uint32 underflow"@ru ;
+    ex:createdAt "2026-12-16T00:45:00+00:00"^^xsd:dateTime ;
+    ex:defectCause "Целочисленное переполнение (uint32 underflow) в unfinished_count, приводящее к time_accounting_error_sec != 0.0" ;
+    ex:defectStatus "fixed" ;
+    ex:mapsToConcept sn:SimulationDefect ;
+    ex:modifiedBy "kb-architect" ;
+    ex:validityImpact "invalidates_run" .
+
+ex:Ext_EmergencyPriorityCorridors a ex:FutureExtension ;
+    rdfs:label "Приоритетные коридоры для спецтранспорта (скорая, МЧС)"@ru ;
+    ex:createdAt "2026-12-16T00:45:00+00:00"^^xsd:dateTime ;
+    ex:formalStatement "Динамический приоритет в PIBT (StepStrictPriorityRoundV2) и упреждающее освобождение сегментов для экстренных служб." ;
+    ex:mapsToConcept sn:FutureExtensionConcept ;
+    ex:modifiedBy "kb-architect" .
+
+ex:Ext_FutureStage_H3OpenLoop a ex:FutureExtension ;
+    rdfs:label "Перспективный этап после сторипоинта 70k: открытый спрос по OSINT-оценке Казани (блок H3)"@ru ;
+    ex:createdAt "2026-12-16T01:20:00+00:00"^^xsd:dateTime ;
+    ex:formalStatement "Вынесен за границу завершённого сторипоинта 70k как отдельная перспективная попытка следующего этапа (не является основным результатом диплома)." ;
+    ex:mapsToConcept sn:FutureExtensionConcept ;
+    ex:modifiedBy "kb-architect" ;
+    skos:hiddenLabel "H3, open_loop" .
+
+ex:Ext_MFDGatingControl a ex:FutureExtension ;
+    rdfs:label "Периметрическое регулирование (MFD-Gating с PI-регулятором)"@ru ;
+    ex:createdAt "2026-12-16T00:45:00+00:00"^^xsd:dateTime ;
+    ex:formalStatement "Ограничение притока в перегруженные H3-зоны для предотвращения макро-коллапса при сверхнагрузке." ;
+    ex:mapsToConcept sn:FutureExtensionConcept ;
+    ex:modifiedBy "kb-architect" .
+
+ex:Ext_MoscowGraphScaling a ex:FutureExtension ;
+    rdfs:label "Масштабирование на граф Москвы (N=671 035, E=1 753 057)"@ru ;
+    ex:createdAt "2026-12-16T01:20:00+00:00"^^xsd:dateTime ;
+    ex:formalStatement "Исходник moscow_planet_...osm.pbf EXISTS; статус полного прогона в clean-core: [ИНФА УТЕРЯНА]. CPU+GPU и светофоры: [ИНФА УТЕРЯНА]." ;
+    ex:mapsToConcept sn:FutureExtensionConcept ;
+    ex:modifiedBy "kb-architect" ;
+    skos:hiddenLabel "moscow_planet_osm.pbf" .
+
+ex:Ext_MultiCityScaling a ex:FutureExtension ;
+    rdfs:label "Масштабирование на мегаполисы (>500k сегментов, 140k+ агентов)"@ru ;
+    ex:createdAt "2026-12-16T00:45:00+00:00"^^xsd:dateTime ;
+    ex:formalStatement "Гибридный CPU+GPU расчёт поля загруженности с контролем запаса RAM и VRAM." ;
+    ex:mapsToConcept sn:FutureExtensionConcept ;
+    ex:modifiedBy "kb-architect" .
+
+ex:Ext_SignalizedIntersections a ex:FutureExtension ;
+    rdfs:label "Интеграция светофорных фаз и адаптивных перекрёстков"@ru ;
+    ex:createdAt "2026-12-16T00:45:00+00:00"^^xsd:dateTime ;
+    ex:formalStatement "Добавление пофазного регулирования перекрёстков поверх TRAFFIC_LANE_PHYSICS=1." ;
+    ex:mapsToConcept sn:FutureExtensionConcept ;
+    ex:modifiedBy "kb-architect" .
+
+ex:Format_HeatmapBin a ex:TelemetryFormat ;
+    rdfs:label "Бинарные форматы heatmap_*.bin, geometry_flat.bin, demand_tape V2"@ru ;
+    ex:createdAt "2026-12-16T01:20:00+00:00"^^xsd:dateTime ;
+    ex:formalStatement "Компактные бинарные дампы телеметрии загруженности, плоской геометрии графа и суточных лент спроса." ;
+    ex:mapsToConcept sn:TelemetryFormatConcept ;
+    ex:modifiedBy "kb-architect" ;
+    skos:hiddenLabel "heatmap_*.bin, geometry_flat.bin, demand_tape V2" .
+
+ex:Gate_2_SmallExactLU a ex:EvidenceGate ;
+    rdfs:label "Gate 2: Сертификат L = U на малом стенде с независимым оракулом"@ru ;
+    ex:createdAt "2026-12-16T00:45:00+00:00"^^xsd:dateTime ;
+    ex:formalStatement "Полное совпадение нижней и верхней границ (L = U) на эталонных малых графах." ;
+    ex:mapsToConcept sn:EvidenceGateConcept ;
+    ex:modifiedBy "kb-architect" .
+
+ex:Module_DeadlockStrictCap a ex:DeadlockModule ;
+    rdfs:label "DeadlockMitigationSystem (StrictCapDetector)"@ru ;
+    ex:createdAt "2026-09-05T12:21:00+00:00"^^xsd:dateTime ;
+    ex:mapsToConcept sn:DeadlockMitigationSystem ;
+    ex:modifiedBy "kb-architect" ;
+    ex:partOfEngine ex:Engine_TrafficEngine .
+
+ex:Module_KinematicsPIBT a ex:KinematicsModule ;
+    rdfs:label "KinematicsSystem (PIBT StepStrictPriorityRoundV2)"@ru ;
+    ex:createdAt "2026-09-05T12:19:00+00:00"^^xsd:dateTime ;
+    ex:mapsToConcept sn:KinematicsSystem ;
+    ex:modifiedBy "kb-architect" ;
+    ex:partOfEngine ex:Engine_TrafficEngine ;
+    skos:hiddenLabel "Brick1, TRAFFIC_BRICK1_PHYSICS, LANE_PHYSICS, PIBT-v5" .
+
+ex:Module_VolumeManager a ex:VolumeModule ;
+    rdfs:label "VolumeManager (rolling_edge_occupancy 32x112.5 с)"@ru ;
+    ex:createdAt "2026-09-05T12:20:00+00:00"^^xsd:dateTime ;
+    ex:mapsToConcept sn:VolumeManager ;
+    ex:modifiedBy "kb-architect" ;
+    ex:partOfEngine ex:Engine_TrafficEngine .
+
+ex:Opt_CCH_ElimTree a ex:Optimization ;
+    rdfs:label "Оптимизация маршрутизатора: ALT -> MLD-SIMD -> CchElimTreeRouter (11.16 мкс, 178.27x)"@ru ;
+    ex:createdAt "2026-12-02T12:00:00+00:00"^^xsd:dateTime ;
+    ex:formalStatement "Замена ALT (1.99 мс) на MLD-SIMD (164.1 мкс, 12.13x) и CCH + 64-bit CAS + QueryCompressedPath/PopNextHop (11.16 мкс, 178.27x, 154.5 нс/шаг, 0% петель)." ;
+    ex:mapsToConcept sn:PerformanceOptimization ;
+    ex:modifiedBy "kb-architect" ;
+    skos:hiddenLabel "feat/mld-simd-router, 6c1a36c, 7996678, cf460cf" .
+
+ex:Opt_Fast2_Fast12_Series a ex:Optimization ;
+    rdfs:label "Серия сборок вычислительного ядра fast2..fast12 (до 14.22 TPS на 72ч)"@ru ;
+    ex:createdAt "2026-12-13T18:00:00+00:00"^^xsd:dateTime ;
+    ex:formalStatement "Сквозная оптимизация компиляции и горячих циклов в декабре 2026: 72ч прогон на 70 000 агентах выполнен за 18 225.5 с (~14.22 TPS)." ;
+    ex:mapsToConcept sn:PerformanceOptimization ;
+    ex:modifiedBy "kb-architect" ;
+    skos:hiddenLabel "fast2..fast12, OMP_NUM_THREADS=6, -O3 -march=native -flto" .
+
+ex:Opt_MCF_Lagrangian_150x a ex:Optimization ;
+    rdfs:label "Ускорение расчёта потолка 24h Lagrangian MCF (>150x против HiGHS)"@ru ;
+    ex:createdAt "2026-12-03T15:00:00+00:00"^^xsd:dateTime ;
+    ex:formalStatement "Замена 4-часового HiGHS на Лагранжеву двойственность (1000 итераций): 440.78 с для 24ч K=64 на 100% Казани." ;
+    ex:mapsToConcept sn:PerformanceOptimization ;
+    ex:modifiedBy "kb-architect" ;
+    skos:hiddenLabel "feature/solution-so/ltm-lp-bound, c484810, 86ef32d" .
+
+ex:Opt_SimCore_3_5x a ex:Optimization ;
+    rdfs:label "Оптимизация ядра симулятора TrafficEngine (~3.5x ускорение Step)"@ru ;
+    ex:createdAt "2026-12-03T12:00:00+00:00"^^xsd:dateTime ;
+    ex:formalStatement "SIMD-сумма ValidateCapSnapshot (4.29x), устранение копирования draft_live/draft_queue (~321k копий/тик): StepStrictPriorityRoundV2 3.08x (1.35->0.44 мс), Step() ~3.5x." ;
+    ex:mapsToConcept sn:PerformanceOptimization ;
+    ex:modifiedBy "kb-architect" ;
+    skos:hiddenLabel "feature/solution-so/sim-core-opt, d7f5ba4" .
+
+ex:Rej_R01_3DFieldGlobalSO a ex:RejectedHypothesis ;
+    rdfs:label "R-01: 3D-поле OracleFieldRouter без временной оси как сертификат динамического SO"@ru ;
+    ex:createdAt "2026-12-16T01:20:00+00:00"^^xsd:dateTime ;
+    ex:formalStatement "Отбраковано: пространственное поле без оси времени и frozen-path surrogate не гарантируют глобальный динамический 2-й принцип Вардропа." ;
+    ex:mapsToConcept sn:RejectedHypothesisConcept ;
+    ex:modifiedBy "kb-architect" .
+
+ex:Rej_R02_DeadlockOnlyGivesSO a ex:RejectedHypothesis ;
+    rdfs:label "R-02: Размыкание клинчей (CAP/PIBT) само по себе обеспечивает системный оптимум"@ru ;
+    ex:createdAt "2026-12-16T01:20:00+00:00"^^xsd:dateTime ;
+    ex:formalStatement "Отбраковано: на сетке 616 малых графов простая эвристика проиграла точному J* в 259/616 (~42%) случаев (разрыв до 593 с)." ;
+    ex:mapsToConcept sn:RejectedHypothesisConcept ;
+    ex:modifiedBy "kb-architect" .
+
+ex:Rej_R03_SingleFifoCityScale a ex:RejectedHypothesis ;
+    rdfs:label "R-03: Однополосная физика single_fifo на 100% Казани (макро-затор при active > 24k)"@ru ;
+    ex:createdAt "2026-12-16T02:00:00+00:00"^^xsd:dateTime ;
+    ex:formalStatement "Отбраковано: давало лишь 105 782 поездок/сут; заменено на полосную 1D-мезоскопику (headway=1.8 с по HCM)." ;
+    ex:mapsToConcept sn:RejectedHypothesisConcept ;
+    ex:modifiedBy "kb-architect" .
+
+ex:Rej_R04_HighsLPFor100pct a ex:RejectedHypothesis ;
+    rdfs:label "R-04: Прямой расчёт верхней границы MCF-LP через HiGHS на 100% Казани"@ru ;
+    ex:createdAt "2026-12-16T02:00:00+00:00"^^xsd:dateTime ;
+    ex:formalStatement "Отбраковано: занимало >4 часов; заменено на 24h Lagrangian MCF (>150x ускорение, 440.78 с)." ;
+    ex:mapsToConcept sn:RejectedHypothesisConcept ;
+    ex:modifiedBy "kb-architect" .
+
+ex:Rej_R05_QueryNextHopPerEdge a ex:RejectedHypothesis ;
+    rdfs:label "R-05: Перемаршрутизация QueryNextHop на каждом ребре и 3-Hop vres"@ru ;
+    ex:createdAt "2026-12-16T01:20:00+00:00"^^xsd:dateTime ;
+    ex:formalStatement "Отбраковано: вызывало осцилляцию потока и фантомные пробки; заменено на QueryCompressedPath + 1-edge vres." ;
+    ex:mapsToConcept sn:RejectedHypothesisConcept ;
+    ex:modifiedBy "kb-architect" .
+
+ex:Rej_R06_GeoSliceFinalValidation a ex:RejectedHypothesis ;
+    rdfs:label "R-06: Использование географических срезов 1%/10% для финальной валидации города"@ru ;
+    ex:createdAt "2026-12-16T02:00:00+00:00"^^xsd:dateTime ;
+    ex:formalStatement "Отбраковано: потеря центра города (BUG-08), NO-GO переноса границ 1% на r14, искажение длинных маршрутов (BUG-07); заменено на пиковое окно 16:00-20:00 на 100% графе." ;
+    ex:mapsToConcept sn:RejectedHypothesisConcept ;
+    ex:modifiedBy "kb-architect" .
+
+ex:Rej_R07_OracleVolumeBuckets a ex:RejectedHypothesis ;
+    rdfs:label "R-07: Поагентное бронирование VolumeBuckets в Оракуле"@ru ;
+    ex:createdAt "2026-12-16T02:00:00+00:00"^^xsd:dateTime ;
+    ex:formalStatement "Отбраковано: фазовый дрейф ETA (BUG-05); заменено на неизменяемые сетки весов и 1-edge vres." ;
+    ex:mapsToConcept sn:RejectedHypothesisConcept ;
+    ex:modifiedBy "kb-architect" .
+
+ex:Rej_R08_OverweightedPigou a ex:RejectedHypothesis ;
+    rdfs:label "R-08: Завышенные веса налога Пигу (w/t = 2.27..3.16, pred_bias = 5.514)"@ru ;
+    ex:createdAt "2026-12-16T02:00:00+00:00"^^xsd:dateTime ;
+    ex:formalStatement "Отбраковано: вызывало перепробег 1.89x/2.36x и 58.1% перестроений в затор (BUG-10)." ;
+    ex:mapsToConcept sn:RejectedHypothesisConcept ;
+    ex:modifiedBy "kb-architect" .
+
+ex:Rej_R09_UnfilteredDetours a ex:RejectedHypothesis ;
+    rdfs:label "R-09: Перемаршрутизация без фильтра CanEnter и ограничения limit_cs"@ru ;
+    ex:createdAt "2026-12-16T02:00:00+00:00"^^xsd:dateTime ;
+    ex:formalStatement "Отбраковано: массовые паразитные объезды; заменено на пакет v5 (CanEnter + no_detour_in_epoch + limit_cs)." ;
+    ex:mapsToConcept sn:RejectedHypothesisConcept ;
+    ex:modifiedBy "kb-architect" .
+
+ex:Rej_R10_FinishedOnlyMetric a ex:RejectedHypothesis ;
+    rdfs:label "R-10: Сравнение политик только по среднему времени финишировавших (Survivorship Bias)"@ru ;
+    ex:createdAt "2026-12-16T02:00:00+00:00"^^xsd:dateTime ;
+    ex:formalStatement "Отбраковано: ошибка выжившего (BUG-11); заменено на когортный TTT и пропускную способность." ;
+    ex:mapsToConcept sn:RejectedHypothesisConcept ;
+    ex:modifiedBy "kb-architect" .
+
+ex:Rej_R11_SumoTimer300s a ex:RejectedHypothesis ;
+    rdfs:label "R-11: Наивный таймер телепортации SUMO 300 с"@ru ;
+    ex:createdAt "2026-12-16T02:00:00+00:00"^^xsd:dateTime ;
+    ex:formalStatement "Отбраковано: разрушает физическую достоверность и инвариант teleports = 0." ;
+    ex:mapsToConcept sn:RejectedHypothesisConcept ;
+    ex:modifiedBy "kb-architect" .
+
+ex:Rej_R12_ClassicalMapfPibt a ex:RejectedHypothesis ;
+    rdfs:label "R-12: Прямой перенос классического MAPF-PIBT Окумуры на дорожный граф"@ru ;
+    ex:createdAt "2026-12-16T02:00:00+00:00"^^xsd:dateTime ;
+    ex:formalStatement "Отбраковано: взрыв пространства состояний при разбросе длин рёбер 10 м..5 км; заменено на мезоскопический рёберный PIBT." ;
+    ex:mapsToConcept sn:RejectedHypothesisConcept ;
+    ex:modifiedBy "kb-architect" .
+
+ex:Rej_R13_AltStaticRouting a ex:RejectedHypothesis ;
+    rdfs:label "R-13: Использование базового ALT (1.99 мс/запрос) для онлайн-перемаршрутизации 70k агентов"@ru ;
+    ex:createdAt "2026-12-16T02:00:00+00:00"^^xsd:dateTime ;
+    ex:formalStatement "Отбраковано: в 178.27x медленнее CchElimTreeRouter (11.16 мкс)." ;
+    ex:mapsToConcept sn:RejectedHypothesisConcept ;
+    ex:modifiedBy "kb-architect" .
+
+ex:Rej_R14_VDF6_Eps005 a ex:RejectedHypothesis ;
+    rdfs:label "R-14: Параметр Akcelik VDF=6 с EPS=0.05 вместо 0.01"@ru ;
+    ex:createdAt "2026-12-16T01:20:00+00:00"^^xsd:dateTime ;
+    ex:formalStatement "Отбраковано: ухудшение качества распределения потоков по сравнению с калибровкой VDF=6 (T=45.0, EPS=0.01)." ;
+    ex:mapsToConcept sn:RejectedHypothesisConcept ;
+    ex:modifiedBy "kb-architect" .
+
+ex:Rej_R15_Step01Relaxation a ex:RejectedHypothesis ;
+    rdfs:label "R-15: Перенос однозаявочного расслабления Step(1) на Run() с Step(0.1f)"@ru ;
+    ex:createdAt "2026-12-16T02:00:00+00:00"^^xsd:dateTime ;
+    ex:formalStatement "Отбраковано: формальный аудит подтвердил применимость расслабления только для Step(1)." ;
+    ex:mapsToConcept sn:RejectedHypothesisConcept ;
+    ex:modifiedBy "kb-architect" .
+
+ex:Router_Oracle a ex:DynamicRouterModule ;
+    rdfs:label "OracleRouter"@ru ;
+    ex:createdAt "2026-09-05T12:18:00+00:00"^^xsd:dateTime ;
+    ex:mapsToConcept sn:OracleRouter ;
+    ex:modifiedBy "kb-architect" ;
+    ex:partOfEngine ex:Engine_TrafficEngine ;
+    ex:queryLatencyUs 120.0 .
+
+ex:Run_Kazan_10pct_Peak_HYP2 a ex:SimulationRun ;
+    rdfs:label "Дренирующий пик на 10%-м срезе Казани (37 468 поездок, 1-рёберное резервирование): TTT 32.25M"@ru ;
+    ex:activeAgentsPool 7000 ;
+    ex:avgTps 42.0 ;
+    ex:createdAt "2026-12-06T12:00:00+00:00"^^xsd:dateTime ;
+    ex:finishedCount 37468 ;
+    ex:hasBound ex:MCF_Kazan_24h_70k ;
+    ex:modifiedBy "kb-architect" ;
+    ex:odTti 1.32 ;
+    ex:ramHeadroomGb 12.0 ;
+    ex:routesFailed 0 ;
+    ex:teleports 0 ;
+    ex:timeAccountingErrorSec 0.0 ;
+    ex:tttSec 32250000.0 ;
+    ex:usesDemandTape ex:DemandTape_Kazan_70k ;
+    ex:usesPolicy ex:Policy_HYP2 ;
+    ex:usesPolygon ex:KazanPolygon1x1 ;
+    ex:usesRouter ex:Router_CchElimTree ;
+    ex:wardropGap 0.069 ;
+    skos:hiddenLabel "peak10_hyp2_mp0, peak_10pct_drain.tape" .
+
+ex:Run_Kazan_140k_Super3277_v5 a ex:SimulationRun ;
+    rdfs:label "Нагрузочный суточный прогон (140 000 агентов, онлайн-SO + Max-Pressure): 1 415 788 поездок"@ru ;
+    ex:activeAgentsPool 140000 ;
+    ex:avgTps 11.2 ;
+    ex:createdAt "2026-12-08T12:00:00+00:00"^^xsd:dateTime ;
+    ex:finishedCount 1415788 ;
+    ex:hasBound ex:MCF_Kazan_24h_70k ;
+    ex:modifiedBy "kb-architect" ;
+    ex:odTti 1.92 ;
+    ex:ramHeadroomGb 6.0 ;
+    ex:routesFailed 0 ;
+    ex:teleports 0 ;
+    ex:timeAccountingErrorSec 0.0 ;
+    ex:tttSec 3900000000.0 ;
+    ex:usesDemandTape ex:DemandTape_Kazan_70k ;
+    ex:usesPolicy ex:Policy_Super3277_v5 ;
+    ex:usesPolygon ex:KazanPolygon1x1 ;
+    ex:usesRouter ex:Router_CchElimTree ;
+    skos:hiddenLabel "t7_super3277_mp1_dt5_140k_v5" .
+
+ex:Run_Kazan_140k_T3_Clean a ex:SimulationRun ;
+    rdfs:label "Нагрузочный суточный прогон (140 000 агентов, 2-й принцип Вардропа): 630 839 поездок (+12.14% к UE)"@ru ;
+    ex:activeAgentsPool 140000 ;
+    ex:avgTps 10.5 ;
+    ex:createdAt "2026-12-05T12:00:00+00:00"^^xsd:dateTime ;
+    ex:finishedCount 630839 ;
+    ex:hasBound ex:MCF_Kazan_24h_70k ;
+    ex:modifiedBy "kb-architect" ;
+    ex:odTti 2.15 ;
+    ex:ramHeadroomGb 6.0 ;
+    ex:routesFailed 0 ;
+    ex:teleports 0 ;
+    ex:timeAccountingErrorSec 0.0 ;
+    ex:tttSec 4200000000.0 ;
+    ex:usesDemandTape ex:DemandTape_Kazan_70k ;
+    ex:usesPolicy ex:Policy_HYP2 ;
+    ex:usesPolygon ex:KazanPolygon1x1 ;
+    ex:usesRouter ex:Router_CchElimTree ;
+    skos:hiddenLabel "t3_clean_dt5_enr15_140k" .
+
+ex:Run_Kazan_1pct_Brick1 a ex:SimulationRun ;
+    rdfs:label "Регрессионный суточный прогон на 1%-м срезе Казани (полосная физика HCM): 186 340 поездок"@ru ;
+    ex:activeAgentsPool 1200 ;
+    ex:avgTps 120.0 ;
+    ex:createdAt "2026-12-07T12:00:00+00:00"^^xsd:dateTime ;
+    ex:finishedCount 186340 ;
+    ex:hasBound ex:MCF_Kazan_24h_70k ;
+    ex:modifiedBy "kb-architect" ;
+    ex:odTti 1.18 ;
+    ex:ramHeadroomGb 14.0 ;
+    ex:routesFailed 0 ;
+    ex:teleports 0 ;
+    ex:timeAccountingErrorSec 0.0 ;
+    ex:tttSec 14000000.0 ;
+    ex:usesDemandTape ex:DemandTape_Kazan_70k ;
+    ex:usesPolicy ex:Policy_Super3277_v5 ;
+    ex:usesPolygon ex:KazanPolygon1x1 ;
+    ex:usesRouter ex:Router_CchElimTree ;
+    skos:hiddenLabel "kazan_1pct, TRAFFIC_BRICK1_PHYSICS=1, e9de51e" .
+
+ex:Run_Kazan_70k_HYP2 a ex:SimulationRun ;
+    rdfs:label "Суточный прогон (2-й принцип Вардропа через гиперболический налог Пигу, 1 596 100)"@ru ;
+    ex:activeAgentsPool 70000 ;
+    ex:auditVerdict "approved_optimal" ;
+    ex:auditedBy ex:User_Auditor1 ;
+    ex:avgTps 13.59 ;
+    ex:basedOnTheory ex:Theory_CoffmanPIBT,
+        ex:Theory_LagrangianMCF,
+        ex:Theory_MesoscopicLanePhysics,
+        ex:Theory_WardropPigou ;
+    ex:checkedByGate ex:Gate_0_FieldOnly,
+        ex:Gate_1_Invariants,
+        ex:Gate_3_City70kPairwise ;
+    ex:completionRate 63.84 ;
+    ex:congestionLevel "low" ;
+    ex:createdAt "2026-12-07T13:00:00+00:00"^^xsd:dateTime ;
+    ex:deadlockPolicy "pibt_v5_strict_cap" ;
+    ex:equilibriumStatus "system_optimum_SO" ;
+    ex:executedBy ex:User_Researcher1 ;
+    ex:experimentRole "primary_70k_result" ;
+    ex:finishedCount 1596114 ;
+    ex:hasBound ex:MCF_Kazan_24h_70k ;
+    ex:hasConfig ex:Config_24h_70k_SO_VDF6_PIBT ;
+    ex:hasSituation ex:NormalSimulationSituation,
+        ex:SystemOptimumAchievedSituation ;
+    ex:hitJamRate 0.08 ;
+    ex:invariantStatus "valid" ;
+    ex:mcfGapPercent 61.66 ;
+    ex:modifiedBy "kb-architect" ;
+    ex:odTti 1.38 ;
+    ex:performanceStatus "optimal_tps_ram" ;
+    ex:physicsMode "lane_physics_hcm_1.8s" ;
+    ex:ramHeadroomGb 7.8 ;
+    ex:recommendation "Утвердить и опубликовать отчёт политики SO (HYP_MODE=2 / S): пропускная способность превышает 50% от теоретического потолка 24h Lagrangian MCF (2 588 351 поездок/сут)" ;
+    ex:routesFailed 0 ;
+    ex:routingMode "online_so_hyperbolic_pigou" ;
+    ex:sccRatio 0.015 ;
+    ex:spillbackRatio 0.03 ;
+    ex:teleports 0 ;
+    ex:timeAccountingErrorSec 0.0 ;
+    ex:tttSec 3316008124.0 ;
+    ex:usesDemandTape ex:DemandTape_Kazan_70k ;
+    ex:usesPolicy ex:Policy_HYP2 ;
+    ex:usesPolygon ex:KazanPolygon1x1 ;
+    ex:usesRouter ex:Router_CchElimTree ;
+    ex:verifiesTheorem ex:Theorem_CCH_Exactness,
+        ex:Theorem_Kazan70k_Bounds ;
+    ex:wardropGap 0.039 ;
+    skos:hiddenLabel "Run_Kazan_70k_HYP2, HYP_MODE=2" .
+
+ex:Run_Kazan_70k_Little30_MP1 a ex:SimulationRun ;
+    rdfs:label "Суточный прогон (арбитраж Max-Pressure + сглаживание, 2 349 922 поездок)"@ru ;
+    ex:activeAgentsPool 70000 ;
+    ex:auditedBy ex:User_Auditor1 ;
+    ex:avgTps 15.0 ;
+    ex:createdAt "2026-12-12T10:00:00+00:00"^^xsd:dateTime ;
+    ex:deadlockPolicy "pibt_v5_strict_cap" ;
+    ex:executedBy ex:User_Researcher1 ;
+    ex:experimentRole "primary_70k_result" ;
+    ex:finishedCount 2349922 ;
+    ex:hasBound ex:MCF_Kazan_24h_70k ;
+    ex:hasConfig ex:Config_24h_70k_SO_VDF6_PIBT ;
+    ex:hitJamRate 0.08 ;
+    ex:modifiedBy "kb-architect" ;
+    ex:odTti 1.626 ;
+    ex:physicsMode "lane_physics_hcm_1.8s" ;
+    ex:ramHeadroomGb 8.0 ;
+    ex:routesFailed 0 ;
+    ex:routingMode "online_so_little30_mp1" ;
+    ex:sccRatio 0.01 ;
+    ex:spillbackRatio 0.03 ;
+    ex:teleports 0 ;
+    ex:timeAccountingErrorSec 0.0 ;
+    ex:tttSec 3100000000.0 ;
+    ex:usesDemandTape ex:DemandTape_Kazan_70k ;
+    ex:usesPolicy ex:Policy_HYP2 ;
+    ex:usesPolygon ex:KazanPolygon1x1 ;
+    ex:usesRouter ex:Router_CchElimTree ;
+    ex:wardropGap 0.041 ;
+    skos:hiddenLabel "exp_100pct_little30_mp1_m10_nc30_dc0" .
+
+ex:Run_Kazan_70k_Super3277_v5 a ex:SimulationRun ;
+    rdfs:label "Суточный прогон (онлайн-оптимизатор с 1-рёберным резервированием, 1 496 900)"@ru ;
+    ex:activeAgentsPool 70000 ;
+    ex:auditVerdict "approved_ue_baseline" ;
+    ex:auditedBy ex:User_Auditor1 ;
+    ex:avgTps 12.40 ;
+    ex:basedOnTheory ex:Theory_CoffmanPIBT,
+        ex:Theory_MesoscopicLanePhysics,
+        ex:Theory_WardropPigou ;
+    ex:checkedByGate ex:Gate_0_FieldOnly,
+        ex:Gate_1_Invariants,
+        ex:Gate_3_City70kPairwise ;
+    ex:congestionLevel "low" ;
+    ex:createdAt "2026-12-07T12:00:00+00:00"^^xsd:dateTime ;
+    ex:deadlockPolicy "pibt_v5_strict_cap" ;
+    ex:equilibriumStatus "user_equilibrium_UE" ;
+    ex:executedBy ex:User_Researcher1 ;
+    ex:experimentRole "primary_70k_result" ;
+    ex:finishedCount 1496880 ;
+    ex:hasBound ex:MCF_Kazan_24h_70k ;
+    ex:hasConfig ex:Config_24h_70k_SO_VDF6_PIBT ;
+    ex:hasSituation ex:NormalSimulationSituation ;
+    ex:hitJamRate 0.10 ;
+    ex:invariantStatus "valid" ;
+    ex:modifiedBy "kb-architect" ;
+    ex:odTti 1.46 ;
+    ex:performanceStatus "optimal_tps_ram" ;
+    ex:physicsMode "lane_physics_hcm_1.8s" ;
+    ex:ramHeadroomGb 7.9 ;
+    ex:routesFailed 0 ;
+    ex:routingMode "online_so_linear" ;
+    ex:sccRatio 0.02 ;
+    ex:spillbackRatio 0.04 ;
+    ex:teleports 0 ;
+    ex:timeAccountingErrorSec 0.0 ;
+    ex:tttSec 3316008761.0 ;
+    ex:usesDemandTape ex:DemandTape_Kazan_70k ;
+    ex:usesPolicy ex:Policy_Super3277_v5 ;
+    ex:usesPolygon ex:KazanPolygon1x1 ;
+    ex:usesRouter ex:Router_CchElimTree ;
+    ex:verifiesTheorem ex:Theorem_CCH_Exactness,
+        ex:Theorem_Kazan70k_Bounds ;
+    ex:wardropGap 0.046 ;
+    skos:hiddenLabel "Run_Kazan_70k_Super3277_v5, Super-3277" .
+
+ex:Run_Kazan_70k_TDALT a ex:SimulationRun ;
+    rdfs:label "Исторический 48ч прогон с виртуальным буфером (1 480 200 виртуальных завершений, до 609 000 телепортов)"@ru ;
+    ex:activeAgentsPool 70000 ;
+    ex:auditVerdict "rejected" ;
+    ex:auditedBy ex:User_Auditor1 ;
+    ex:avgTps 28.0 ;
+    ex:basedOnTheory ex:Theory_MesoscopicLanePhysics ;
+    ex:createdAt "2026-12-07T10:00:00+00:00"^^xsd:dateTime ;
+    ex:deadlockPolicy "legacy_teleport" ;
+    ex:executedBy ex:User_Researcher1 ;
+    ex:experimentRole "primary_70k_result" ;
+    ex:finishedCount 2452300 ;
+    ex:hasBound ex:MCF_Kazan_24h_70k ;
+    ex:hasConfig ex:Config_24h_70k_LegacyTeleport ;
+    ex:hasDefect ex:Defect_AgentTeleportation ;
+    ex:hasSituation ex:InvariantViolationSituation ;
+    ex:hitJamRate 0.39 ;
+    ex:invariantStatus "violated_teleports" ;
+    ex:modifiedBy "kb-architect" ;
+    ex:odTti 2.41 ;
+    ex:performanceStatus "low_tps" ;
+    ex:physicsMode "lane_physics_hcm_1.8s" ;
+    ex:ramHeadroomGb 7.5 ;
+    ex:recommendation "Отклонить прогон и передать дамп инженеру моделирования для отладки TrafficEngine и StrictCapDetector" ;
+    ex:routesFailed 0 ;
+    ex:routingMode "legacy_alt_static" ;
+    ex:sccRatio 0.14 ;
+    ex:spillbackRatio 0.25 ;
+    ex:teleports 609000 ;
+    ex:timeAccountingErrorSec 0.0 ;
+    ex:tttSec 2890000000.0 ;
+    ex:usesDemandTape ex:DemandTape_Kazan_70k ;
+    ex:usesPolicy ex:Policy_TDALT ;
+    ex:usesPolygon ex:KazanPolygon1x1 ;
+    ex:usesRouter ex:Router_TDALT ;
+    ex:wardropGap 0.185 ;
+    skos:hiddenLabel "Run_Kazan_70k_TDALT, kazan_48h_512, TD-ALT" .
+
+ex:Run_Kazan_70k_UE a ex:SimulationRun ;
+    rdfs:label "Суточный прогон (1-й принцип Вардропа UE, нижняя граница 681 522)"@ru ;
+    ex:activeAgentsPool 68570 ;
+    ex:auditVerdict "approved_ue_baseline" ;
+    ex:auditedBy ex:User_Auditor1 ;
+    ex:avgTps 7.71 ;
+    ex:basedOnTheory ex:Theory_CoffmanPIBT,
+        ex:Theory_MesoscopicLanePhysics,
+        ex:Theory_WardropPigou ;
+    ex:checkedByGate ex:Gate_0_FieldOnly,
+        ex:Gate_1_Invariants,
+        ex:Gate_3_City70kPairwise ;
+    ex:congestionLevel "moderate" ;
+    ex:createdAt "2026-12-07T11:00:00+00:00"^^xsd:dateTime ;
+    ex:deadlockPolicy "pibt_v5_strict_cap" ;
+    ex:equilibriumStatus "user_equilibrium_UE" ;
+    ex:executedBy ex:User_Researcher1 ;
+    ex:experimentRole "primary_70k_result" ;
+    ex:finishedCount 681522 ;
+    ex:hasBound ex:MCF_Kazan_24h_70k ;
+    ex:hasConfig ex:Config_24h_70k_UE_PIBT ;
+    ex:hitJamRate 0.22 ;
+    ex:invariantStatus "valid" ;
+    ex:modifiedBy "kb-architect" ;
+    ex:odTti 1.85 ;
+    ex:performanceStatus "optimal_tps_ram" ;
+    ex:physicsMode "lane_physics_hcm_1.8s" ;
+    ex:ramHeadroomGb 8.2 ;
+    ex:routesFailed 0 ;
+    ex:routingMode "online_ue" ;
+    ex:sccRatio 0.07 ;
+    ex:spillbackRatio 0.12 ;
+    ex:teleports 0 ;
+    ex:timeAccountingErrorSec 0.0 ;
+    ex:tttSec 3390000000.0 ;
+    ex:usesDemandTape ex:DemandTape_Kazan_70k ;
+    ex:usesPolicy ex:Policy_OnlineUE ;
+    ex:usesPolygon ex:KazanPolygon1x1 ;
+    ex:usesRouter ex:Router_CchElimTree ;
+    ex:verifiesTheorem ex:Theorem_CCH_Exactness,
+        ex:Theorem_Kazan70k_Bounds ;
+    ex:wardropGap 0.032 ;
+    skos:hiddenLabel "Run_Kazan_70k_UE, online_UE, R-D-3" .
+
+ex:Run_Kazan_70k_VDF6_Fast10 a ex:SimulationRun ;
+    rdfs:label "Суточный прогон-лидер (2-й принцип Вардропа, Akcelik VDF=6, 2 518 024 поездок/сут)"@ru ;
+    ex:activeAgentsPool 70000 ;
+    ex:auditedBy ex:User_Auditor1 ;
+    ex:avgTps 16.2 ;
+    ex:basedOnTheory ex:Theory_CoffmanPIBT,
+        ex:Theory_LagrangianMCF,
+        ex:Theory_MesoscopicLanePhysics,
+        ex:Theory_VDF_Akcelik,
+        ex:Theory_WardropPigou ;
+    ex:checkedByGate ex:Gate_0_FieldOnly,
+        ex:Gate_1_Invariants,
+        ex:Gate_3_City70kPairwise ;
+    ex:createdAt "2026-12-13T18:00:00+00:00"^^xsd:dateTime ;
+    ex:deadlockPolicy "pibt_v5_strict_cap" ;
+    ex:executedBy ex:User_Researcher1 ;
+    ex:experimentRole "primary_70k_result" ;
+    ex:finishedCount 2518024 ;
+    ex:hasBound ex:MCF_Kazan_24h_70k ;
+    ex:hasConfig ex:Config_24h_70k_SO_VDF6_PIBT ;
+    ex:hitJamRate 0.07 ;
+    ex:modifiedBy "kb-architect" ;
+    ex:odTti 1.62 ;
+    ex:physicsMode "lane_physics_hcm_1.8s" ;
+    ex:ramHeadroomGb 8.0 ;
+    ex:routesFailed 0 ;
+    ex:routingMode "online_so_vdf6_t30" ;
+    ex:sccRatio 0.01 ;
+    ex:spillbackRatio 0.03 ;
+    ex:teleports 0 ;
+    ex:timeAccountingErrorSec 0.0 ;
+    ex:tttSec 3197124767.0 ;
+    ex:usesDemandTape ex:DemandTape_Kazan_70k ;
+    ex:usesPolicy ex:Policy_HYP2 ;
+    ex:usesPolygon ex:KazanPolygon1x1 ;
+    ex:usesRouter ex:Router_CchElimTree ;
+    ex:verifiesTheorem ex:Theorem_CCH_Exactness,
+        ex:Theorem_Kazan70k_Bounds ;
+    ex:wardropGap 0.035 ;
+    skos:hiddenLabel "day24h_kazan100_vdf6_t30_fast10" .
+
+ex:Run_Kazan_70k_VDF6_Fast12_72h a ex:SimulationRun ;
+    rdfs:label "Трёхсуточный марафон 72ч (2-й принцип Вардропа, Akcelik VDF=6, 7 841 647 поездок)"@ru ;
+    ex:activeAgentsPool 70000 ;
+    ex:auditedBy ex:User_Auditor1 ;
+    ex:avgTps 14.22 ;
+    ex:basedOnTheory ex:Theory_CoffmanPIBT,
+        ex:Theory_MesoscopicLanePhysics,
+        ex:Theory_VDF_Akcelik,
+        ex:Theory_WardropPigou ;
+    ex:checkedByGate ex:Gate_1_Invariants,
+        ex:Gate_3_City70kPairwise ;
+    ex:createdAt "2026-12-14T12:00:00+00:00"^^xsd:dateTime ;
+    ex:deadlockPolicy "pibt_v5_strict_cap" ;
+    ex:elapsedSec 18225.5 ;
+    ex:executedBy ex:User_Researcher1 ;
+    ex:experimentRole "primary_70k_result" ;
+    ex:finishedCount 7841647 ;
+    ex:hasBound ex:MCF_Kazan_24h_70k ;
+    ex:hasConfig ex:Config_72h_70k_SO_VDF6_PIBT ;
+    ex:hitJamRate 0.5811 ;
+    ex:modifiedBy "kb-architect" ;
+    ex:odTti 3.26 ;
+    ex:physicsMode "lane_physics_hcm_1.8s" ;
+    ex:ramHeadroomGb 7.9 ;
+    ex:routesFailed 0 ;
+    ex:routingMode "online_so_vdf6_t30_72h" ;
+    ex:sccRatio 0.01 ;
+    ex:spillbackRatio 0.04 ;
+    ex:teleports 0 ;
+    ex:timeAccountingErrorSec 0.0 ;
+    ex:tttSec 9591606826.0 ;
+    ex:usesDemandTape ex:DemandTape_Kazan_70k ;
+    ex:usesPolicy ex:Policy_HYP2 ;
+    ex:usesPolygon ex:KazanPolygon1x1 ;
+    ex:usesRouter ex:Router_CchElimTree ;
+    ex:verifiesTheorem ex:Theorem_Kazan70k_Bounds ;
+    ex:wardropGap 0.433 ;
+    skos:hiddenLabel "day72h_kazan100_vdf6_t30_fast12" .
+
+ex:Run_Kazan_ep1620_B0_Static a ex:SimulationRun ;
+    rdfs:label "Вечерний пик 16:00-20:00 (статический бейзлайн B0): 240 025 поездок"@ru ;
+    ex:activeAgentsPool 70000 ;
+    ex:avgTps 14.5 ;
+    ex:createdAt "2026-12-13T12:00:00+00:00"^^xsd:dateTime ;
+    ex:finishedCount 240025 ;
+    ex:hasBound ex:MCF_Kazan_24h_70k ;
+    ex:hasConfig ex:Config_4h_70k_Peak_SO ;
+    ex:modifiedBy "kb-architect" ;
+    ex:odTti 5.40 ;
+    ex:ramHeadroomGb 8.0 ;
+    ex:routesFailed 0 ;
+    ex:teleports 0 ;
+    ex:timeAccountingErrorSec 0.0 ;
+    ex:tttSec 1500000000.0 ;
+    ex:usesDemandTape ex:DemandTape_Kazan_70k ;
+    ex:usesPolicy ex:Policy_OnlineUE ;
+    ex:usesPolygon ex:KazanPolygon1x1 ;
+    ex:usesRouter ex:Router_CchElimTree ;
+    skos:hiddenLabel "ep1620_B0_static_tfree" .
+
+ex:Run_Kazan_ep1620_SO_Clean a ex:SimulationRun ;
+    rdfs:label "Вечерний пик 16:00-20:00 (2-й принцип Вардропа, Akcelik VDF=6, 472 807 поездок)"@ru ;
+    ex:activeAgentsPool 70000 ;
+    ex:auditedBy ex:User_Auditor1 ;
+    ex:avgTps 14.0 ;
+    ex:createdAt "2026-12-14T10:00:00+00:00"^^xsd:dateTime ;
+    ex:deadlockPolicy "pibt_v5_strict_cap" ;
+    ex:executedBy ex:User_Researcher1 ;
+    ex:experimentRole "primary_70k_peak" ;
+    ex:finishedCount 472807 ;
+    ex:hasBound ex:MCF_Kazan_24h_70k ;
+    ex:hasConfig ex:Config_4h_70k_Peak_SO ;
+    ex:hitJamRate 0.14 ;
+    ex:modifiedBy "kb-architect" ;
+    ex:odTti 4.94 ;
+    ex:physicsMode "lane_physics_hcm_1.8s" ;
+    ex:ramHeadroomGb 8.0 ;
+    ex:routesFailed 0 ;
+    ex:routingMode "online_so_vdf6_ep1620" ;
+    ex:sccRatio 0.02 ;
+    ex:spillbackRatio 0.08 ;
+    ex:teleports 0 ;
+    ex:timeAccountingErrorSec 0.0 ;
+    ex:tttSec 1420000000.0 ;
+    ex:usesDemandTape ex:DemandTape_Kazan_70k ;
+    ex:usesPolicy ex:Policy_HYP2 ;
+    ex:usesPolygon ex:KazanPolygon1x1 ;
+    ex:usesRouter ex:Router_CchElimTree ;
+    ex:wardropGap 0.045 ;
+    skos:hiddenLabel "ep1620_S_clean_vdf6_so" .
+
+ex:Run_Kazan_ep1620_T2_Akcelik45 a ex:SimulationRun ;
+    rdfs:label "Вечерний пик 16:00-20:00 (Akcelik VDF=4 T=45, EPS=0.01): 495 325 поездок"@ru ;
+    ex:activeAgentsPool 70000 ;
+    ex:avgTps 14.2 ;
+    ex:createdAt "2026-12-13T14:00:00+00:00"^^xsd:dateTime ;
+    ex:finishedCount 495325 ;
+    ex:hasBound ex:MCF_Kazan_24h_70k ;
+    ex:hasConfig ex:Config_4h_70k_Peak_SO ;
+    ex:modifiedBy "kb-architect" ;
+    ex:odTti 4.65 ;
+    ex:ramHeadroomGb 8.0 ;
+    ex:routesFailed 0 ;
+    ex:teleports 0 ;
+    ex:timeAccountingErrorSec 0.0 ;
+    ex:tttSec 1380000000.0 ;
+    ex:usesDemandTape ex:DemandTape_Kazan_70k ;
+    ex:usesPolicy ex:Policy_HYP2 ;
+    ex:usesPolygon ex:KazanPolygon1x1 ;
+    ex:usesRouter ex:Router_CchElimTree ;
+    skos:hiddenLabel "ep1620_t2_akcelik45_eps01_lwr_norm" .
+
+ex:Theorem_D8_ExactOptimum a ex:Theorem ;
+    rdfs:label "Точный оптимум на малом стенде D8 (J* = 9 машино-с)"@ru ;
+    ex:createdAt "2026-12-16T01:20:00+00:00"^^xsd:dateTime ;
+    ex:formalStatement "2 машины, 3-4 сегмента: J* = 9 машино-с (7 с в сети + 2 с ожидания снаружи) при любых допустимых маршрутах." ;
+    ex:mapsToConcept sn:FormalTheorem ;
+    ex:modifiedBy "kb-architect" ;
+    skos:hiddenLabel "D8" .
+
+ex:Theorem_DeadlockNotSO a ex:Theorem ;
+    rdfs:label "Размыкание дедлока (CAP/PIBT) обеспечивает живость, но не гарантирует СО"@ru ;
+    ex:createdAt "2026-12-16T00:45:00+00:00"^^xsd:dateTime ;
+    ex:formalStatement "В 259 из 616 малых случаев простая эвристика уступала точному J*, что доказывает необходимость налога Пигу поверх PIBT." ;
+    ex:hasAssumption ex:Assumption_AtomicNashVsWardrop ;
+    ex:mapsToConcept sn:FormalTheorem ;
+    ex:modifiedBy "kb-architect" .
+
+ex:Theorem_ExactSO_SmallStand a ex:Theorem ;
+    rdfs:label "Точный сертификат L = U = 5 авто-с на малом стенде"@ru ;
+    ex:createdAt "2026-12-16T00:45:00+00:00"^^xsd:dateTime ;
+    ex:formalStatement "L = U = 5 авто-с на двухмашинном цикле (Step(1), объезд через H) + 100% совпадение LocalResolver с полным перебором на 616 комбинациях (11 малых графов)." ;
+    ex:hasAssumption ex:Assumption_AtomicNashVsWardrop ;
+    ex:mapsToConcept sn:FormalTheorem ;
+    ex:modifiedBy "kb-architect" .
+
+ex:Theorem_IndependentFieldInsufficient a ex:Theorem ;
+    rdfs:label "Недостаточность независимого выбора по общему полю (J=4 vs J*=2)"@ru ;
+    ex:createdAt "2026-12-16T01:20:00+00:00"^^xsd:dateTime ;
+    ex:formalStatement "Минимальный контрпример: 2 параллельные дороги, 2 неделимые машины — независимый выбор даёт J=4, совместный оптимум J*=2." ;
+    ex:mapsToConcept sn:FormalTheorem ;
+    ex:modifiedBy "kb-architect" .
+
+ex:Theorem_Kazan10pct_Bounds a ex:Theorem ;
+    rdfs:label "Доказанная вилка 2-го принципа Вардропа на 10%-м срезе Казани: [419 044, 978 298]"@ru ;
+    ex:createdAt "2026-12-16T01:20:00+00:00"^^xsd:dateTime ;
+    ex:formalStatement "16 069 сегментов, pool_n=7 000: single_fifo [419 044, 978 298] поездок/сут; на пике 37 468 поездок Super-3277 дал 32.77M (eps_ue=0.069), peak10_hyp3_mp0: eps_ue=0.049537 < 0.050." ;
+    ex:mapsToConcept sn:FormalTheorem ;
+    ex:modifiedBy "kb-architect" ;
+    skos:hiddenLabel "10% срез, jalota_v2_bp_pd, MCF-LP K=16" .
+
+ex:Theorem_Kazan1pct_LowerBound a ex:Theorem ;
+    rdfs:label "Строгая нижняя граница на 1%-м срезе Казани (L = 139 250 машино-с)"@ru ;
+    ex:createdAt "2026-12-16T01:20:00+00:00"^^xsd:dateTime ;
+    ex:formalStatement "1 587 сегментов, 1 333 заявки (single_fifo): L = 139 250 машино-с (139 251 при Step(5)). Не переносится напрямую на production r14 (NO-GO)." ;
+    ex:mapsToConcept sn:FormalTheorem ;
+    ex:modifiedBy "kb-architect" ;
+    skos:hiddenLabel "r14, D1, 1% срез" .
+
+ex:Theorem_MuTiny_P1_ExactLU a ex:Theorem ;
+    rdfs:label "Точный сертификат L = U = 60 тиков на стенде μ_tiny-SO-P1"@ru ;
+    ex:createdAt "2026-12-16T01:20:00+00:00"^^xsd:dateTime ;
+    ex:formalStatement "Асимметричный 2-заявочный стенд (dt=0.1 с, 5 сегментов): L = U = 60 тиков (6.0 с)." ;
+    ex:mapsToConcept sn:FormalTheorem ;
+    ex:modifiedBy "kb-architect" ;
+    skos:hiddenLabel "μ_tiny-SO-P1" .
+
+ex:Theorem_StrictSO_Existence a ex:Theorem ;
+    rdfs:label "Существование строгого динамического 2-го принципа Вардропа (SO)"@ru ;
+    ex:createdAt "2026-12-16T01:20:00+00:00"^^xsd:dateTime ;
+    ex:formalStatement "Доказано строго для конечной детерминированной модели (конечное число заявок, горизонт T, множество действий, цель J)." ;
+    ex:mapsToConcept sn:FormalTheorem ;
+    ex:modifiedBy "kb-architect" .
+
+ex:Tool_RenderDaily a ex:VisualizationTool ;
+    rdfs:label "Скрипт суточных дашбордов (render_daily.py)"@ru ;
+    ex:createdAt "2026-12-16T01:20:00+00:00"^^xsd:dateTime ;
+    ex:formalStatement "Генерация сводных графиков суточных прогонов этапа 70k (сравнение политик и метрик)." ;
+    ex:mapsToConcept sn:VisualizationToolConcept ;
+    ex:modifiedBy "kb-architect" ;
+    skos:hiddenLabel "render_daily.py" .
+
+ex:Tool_RenderHeatmap72h a ex:VisualizationTool ;
+    rdfs:label "Рендерер тепловых карт и 72ч видео (render_heatmap_one.py / render_heatmap_72h_video.py)"@ru ;
+    ex:createdAt "2026-12-16T01:20:00+00:00"^^xsd:dateTime ;
+    ex:formalStatement "Визуализация динамики загруженности сегментов из heatmap_*.bin и geometry_flat.bin." ;
+    ex:mapsToConcept sn:VisualizationToolConcept ;
+    ex:modifiedBy "kb-architect" ;
+    skos:hiddenLabel "render_heatmap_one.py, render_heatmap_72h_video.py" .
+
+ex:User_Engineer1 a ex:SimulationEngineerRole ;
+    rdfs:label "Инженер ядра Traffic Core"@ru ;
+    ex:createdAt "2026-09-05T12:26:00+00:00"^^xsd:dateTime ;
+    ex:mapsToConcept sn:SimulationEngineer ;
+    ex:modifiedBy "kb-architect" .
+
+ex:activeAgentsPool a owl:DatatypeProperty ;
+    rdfs:label "Макс. пул активных агентов"@ru ;
+    ex:defaultValue 70000 ;
+    ex:inheritance "R" ;
+    rdfs:domain ex:SimulationRun ;
+    rdfs:range xsd:integer .
+
+ex:agentCount a owl:DatatypeProperty ;
+    rdfs:label "Число агентов в пуле"@ru ;
+    ex:inheritance "U" ;
+    rdfs:domain ex:RunConfig ;
+    rdfs:range xsd:integer .
+
+ex:attachedProcedure a owl:AnnotationProperty ;
+    rdfs:label "Присоединённая процедура"@ru .
+
+ex:auditVerdict a owl:DatatypeProperty ;
+    rdfs:label "Итоговый вердикт аудита"@ru ;
+    ex:inheritance "U" ;
+    rdfs:domain ex:SimulationRun ;
+    rdfs:range xsd:string .
+
+ex:auditedBy a owl:ObjectProperty ;
+    rdfs:label "Аудитор прогона"@ru ;
+    ex:inheritance "O" ;
+    rdfs:domain ex:SimulationRun ;
+    rdfs:range ex:ExperimentAuditorRole .
+
+ex:avgTps a owl:DatatypeProperty ;
+    rdfs:label "Средняя скорость симуляции (Avg TPS)"@ru ;
+    ex:inheritance "R" ;
+    ex:onAdded "run_inference" ;
+    rdfs:domain ex:SimulationRun ;
+    rdfs:range xsd:decimal .
+
+ex:basedOnTheory a owl:ObjectProperty ;
+    rdfs:label "Опирается на теорию"@ru ;
+    ex:inheritance "O" ;
+    rdfs:domain ex:SimulationRun ;
+    rdfs:range ex:Theory .
+
+ex:checkedByGate a owl:ObjectProperty ;
+    rdfs:label "Проверен гейтом доказательности"@ru ;
+    ex:inheritance "O" ;
+    rdfs:domain ex:SimulationRun ;
+    rdfs:range ex:EvidenceGate .
+
+ex:citedSource a owl:ObjectProperty ;
+    rdfs:label "Научный первоисточник"@ru ;
+    ex:inheritance "O" ;
+    rdfs:domain ex:Theory ;
+    rdfs:range ex:LiteratureSource .
+
+ex:completionRate a owl:DatatypeProperty ;
+    rdfs:label "Доля завершённых поездок (%)"@ru ;
+    ex:attachedProcedure "compute_completion_rate" ;
+    ex:ifNeeded "compute_completion_rate" ;
+    ex:inheritance "U" ;
+    rdfs:domain ex:SimulationRun ;
+    rdfs:range xsd:decimal .
+
+ex:conflictResolution a owl:DatatypeProperty ;
+    rdfs:label "Механизм разрешения клинчей"@ru ;
+    ex:defaultValue "PIBT" ;
+    ex:inheritance "S" ;
+    rdfs:domain ex:RunConfig ;
+    rdfs:range xsd:string .
+
+ex:congestionLevel a owl:DatatypeProperty ;
+    rdfs:label "Уровень заторов сети"@ru ;
+    ex:inheritance "U" ;
+    rdfs:domain ex:SimulationRun ;
+    rdfs:range xsd:string .
+
+ex:controlTags a owl:DatatypeProperty ;
+    rdfs:label "Теги управления потоком"@ru ;
+    ex:inheritance "U" ;
+    rdfs:domain ex:RunConfig ;
+    rdfs:range xsd:string .
+
+ex:createdAt a owl:AnnotationProperty ;
+    rdfs:label "Дата создания фрейма"@ru .
+
+ex:deadlockPolicy a owl:DatatypeProperty ;
+    rdfs:label "Политика разрешения клинчей (тег)"@ru ;
+    ex:defaultValue "pibt_v5_strict_cap" ;
+    ex:inheritance "S" ;
+    rdfs:domain ex:SimulationRun ;
+    rdfs:range xsd:string .
+
+ex:defaultValue a owl:AnnotationProperty ;
+    rdfs:label "Значение по умолчанию"@ru .
+
+ex:defectCause a owl:DatatypeProperty ;
+    rdfs:label "Причина дефекта"@ru ;
+    ex:inheritance "U" ;
+    rdfs:domain ex:Defect ;
+    rdfs:range xsd:string .
+
+ex:defectStatus a owl:DatatypeProperty ;
+    rdfs:label "Статус устранения дефекта"@ru ;
+    ex:inheritance "U" ;
+    rdfs:domain ex:Defect ;
+    rdfs:range xsd:string .
+
+ex:demandScale a owl:DatatypeProperty ;
+    rdfs:label "Масштаб спроса (сценарий 70k R-D-3)"@ru ;
+    ex:inheritance "U" ;
+    rdfs:domain ex:DemandTape ;
+    rdfs:range xsd:string .
+
+ex:detourRatio a owl:DatatypeProperty ;
+    rdfs:label "Коэффициент перепробега (detour ratio)"@ru ;
+    ex:inheritance "U" ;
+    rdfs:domain ex:SimulationRun ;
+    rdfs:range xsd:decimal .
+
+ex:doi a owl:DatatypeProperty ;
+    rdfs:label "DOI / URL публикации"@ru ;
+    ex:inheritance "U" ;
+    rdfs:domain ex:LiteratureSource ;
+    rdfs:range xsd:string .
+
+ex:durationSec a owl:DatatypeProperty ;
+    rdfs:label "Длительность прогона (с)"@ru ;
+    ex:inheritance "U" ;
+    rdfs:domain ex:RunConfig ;
+    rdfs:range xsd:integer .
+
+ex:elapsedSec a owl:DatatypeProperty ;
+    rdfs:label "Время расчёта на CPU (с)"@ru ;
+    ex:inheritance "U" ;
+    rdfs:domain ex:SimulationRun ;
+    rdfs:range xsd:decimal .
+
+ex:equilibriumStatus a owl:DatatypeProperty ;
+    rdfs:label "Статус равновесия/оптимума"@ru ;
+    ex:inheritance "U" ;
+    rdfs:domain ex:SimulationRun ;
+    rdfs:range xsd:string .
+
+ex:executedBy a owl:ObjectProperty ;
+    rdfs:label "Исполнитель прогона"@ru ;
+    ex:inheritance "U" ;
+    rdfs:domain ex:SimulationRun ;
+    rdfs:range ex:Role .
+
+ex:executionMode a owl:DatatypeProperty ;
+    rdfs:label "Режим исполнения"@ru ;
+    ex:defaultValue "In-Memory" ;
+    ex:inheritance "S" ;
+    rdfs:domain ex:CoreModule ;
+    rdfs:range xsd:string .
+
+ex:experimentRole a owl:DatatypeProperty ;
+    rdfs:label "Роль прогона в исследовании"@ru ;
+    ex:inheritance "U" ;
+    rdfs:domain ex:SimulationRun ;
+    rdfs:range xsd:string .
+
+ex:finishedCount a owl:DatatypeProperty ;
+    rdfs:label "Завершённые поездки (finished_count)"@ru ;
+    ex:inheritance "U" ;
+    ex:onAdded "recalculate_completion_rate" ;
+    rdfs:domain ex:SimulationRun ;
+    rdfs:range xsd:integer .
+
+ex:formalStatement a owl:DatatypeProperty ;
+    rdfs:label "Формальная формулировка"@ru ;
+    ex:inheritance "U" ;
+    rdfs:domain ex:Entity ;
+    rdfs:range xsd:string .
+
+ex:frameKind a owl:AnnotationProperty ;
+    rdfs:label "Вид фрейма"@ru .
+
+ex:graphScalePct a owl:DatatypeProperty ;
+    rdfs:label "Масштаб среза графа (%)"@ru ;
+    ex:inheritance "U" ;
+    rdfs:domain ex:RunConfig ;
+    rdfs:range xsd:integer .
+
+ex:h3ZoneCount a owl:DatatypeProperty ;
+    rdfs:label "Число H3-ячеек (~400 м)"@ru ;
+    ex:inheritance "U" ;
+    rdfs:domain ex:RoadPolygon ;
+    rdfs:range xsd:integer .
+
+ex:hasAssumption a owl:ObjectProperty ;
+    rdfs:label "Ограничен допущением"@ru ;
+    ex:inheritance "O" ;
+    rdfs:domain ex:Theorem ;
+    rdfs:range ex:Assumption .
+
+ex:hasBound a owl:ObjectProperty ;
+    rdfs:label "Офлайн-граница MCF"@ru ;
+    ex:inheritance "O" ;
+    rdfs:domain ex:SimulationRun ;
+    rdfs:range ex:LagrangianBound .
+
+ex:hasConfig a owl:ObjectProperty ;
+    rdfs:label "Конфигурация запуска"@ru ;
+    ex:inheritance "U" ;
+    rdfs:domain ex:SimulationRun ;
+    rdfs:range ex:RunConfig .
+
+ex:hasDefect a owl:ObjectProperty ;
+    rdfs:label "Выявленный дефект"@ru ;
+    ex:inheritance "U" ;
+    rdfs:domain ex:SimulationRun ;
+    rdfs:range ex:Defect .
+
+ex:hasSituation a owl:ObjectProperty ;
+    rdfs:label "Диагностированная ситуация"@ru ;
+    ex:inheritance "U" ;
+    rdfs:domain ex:SimulationRun ;
+    rdfs:range ex:Situation .
+
+ex:hitJamRate a owl:DatatypeProperty ;
+    rdfs:label "Частота попадания в затор (hit_jam_rate)"@ru ;
+    ex:inheritance "R" ;
+    ex:onAdded "run_inference" ;
+    rdfs:domain ex:SimulationRun ;
+    rdfs:range xsd:decimal .
+
+ex:ifNeeded a owl:AnnotationProperty ;
+    rdfs:label "Демон IF-NEEDED"@ru .
+
+ex:inheritance a owl:AnnotationProperty ;
+    rdfs:label "Указатель наследования (U/S/R/O)"@ru .
+
+ex:invariantStatus a owl:DatatypeProperty ;
+    rdfs:label "Статус физических инвариантов"@ru ;
+    ex:inheritance "U" ;
+    rdfs:domain ex:SimulationRun ;
+    rdfs:range xsd:string .
+
+ex:isAtypical a owl:AnnotationProperty ;
+    rdfs:label "Признак нетипичной ситуации"@ru .
+
+ex:languageStd a owl:DatatypeProperty ;
+    rdfs:label "Стандарт языка реализации"@ru ;
+    ex:defaultValue "C++20/26" ;
+    ex:inheritance "S" ;
+    rdfs:domain ex:SystemComponent ;
+    rdfs:range xsd:string .
+
+ex:mapsToConcept a owl:AnnotationProperty ;
+    rdfs:label "Связь с вершиной семантической сети"@ru .
+
+ex:mcfGapPercent a owl:DatatypeProperty ;
+    rdfs:label "Достижение верхней границы 24h Lagrangian MCF (%)"@ru ;
+    ex:attachedProcedure "compute_mcf_gap" ;
+    ex:ifNeeded "compute_mcf_gap" ;
+    ex:inheritance "U" ;
+    rdfs:domain ex:SimulationRun ;
+    rdfs:range xsd:decimal .
+
+ex:mcfUpperBoundTrips a owl:DatatypeProperty ;
+    rdfs:label "Верхняя граница пропускной способности 24h Lagrangian MCF (поездок/сут)"@ru ;
+    ex:inheritance "U" ;
+    rdfs:domain ex:LagrangianBound ;
+    rdfs:range xsd:integer .
+
+ex:meanTKinSec a owl:DatatypeProperty ;
+    rdfs:label "Среднее кинематическое время поездки (с)"@ru ;
+    ex:inheritance "U" ;
+    rdfs:domain ex:SimulationRun ;
+    rdfs:range xsd:decimal .
+
+ex:modifiedBy a owl:AnnotationProperty ;
+    rdfs:label "Автор последнего изменения"@ru .
+
+ex:odTti a owl:DatatypeProperty ;
+    rdfs:label "Индекс времени в пути OD-TTI"@ru ;
+    ex:inheritance "R" ;
+    ex:onAdded "run_inference" ;
+    rdfs:domain ex:SimulationRun ;
+    rdfs:range xsd:decimal .
+
+ex:onAdded a owl:AnnotationProperty ;
+    rdfs:label "Демон IF-ADDED"@ru .
+
+ex:onRemoved a owl:AnnotationProperty ;
+    rdfs:label "Демон IF-REMOVED"@ru .
+
+ex:partOfEngine a owl:ObjectProperty ;
+    rdfs:label "Входит в состав движка"@ru ;
+    ex:inheritance "S" ;
+    rdfs:domain ex:CoreModule ;
+    rdfs:range ex:SystemComponent .
+
+ex:performanceStatus a owl:DatatypeProperty ;
+    rdfs:label "Статус производительности и RAM"@ru ;
+    ex:inheritance "U" ;
+    rdfs:domain ex:SimulationRun ;
+    rdfs:range xsd:string .
+
+ex:physicsMode a owl:DatatypeProperty ;
+    rdfs:label "Режим физики полос (тег)"@ru ;
+    ex:defaultValue "lane_physics_hcm_1.8s" ;
+    ex:inheritance "S" ;
+    rdfs:domain ex:SimulationRun ;
+    rdfs:range xsd:string .
+
+ex:pigouMultiplier a owl:DatatypeProperty ;
+    rdfs:label "Множитель налога Пигу (TRAFFIC_B3_PIGOU_MULT)"@ru ;
+    ex:inheritance "R" ;
+    ex:onAdded "run_inference" ;
+    rdfs:domain ex:RoutingPolicy ;
+    rdfs:range xsd:decimal .
+
+ex:policyCode a owl:DatatypeProperty ;
+    rdfs:label "Код политики"@ru ;
+    ex:inheritance "U" ;
+    rdfs:domain ex:RoutingPolicy ;
+    rdfs:range xsd:string .
+
+ex:queryLatencyUs a owl:DatatypeProperty ;
+    rdfs:label "Время запроса маршрута (мкс)"@ru ;
+    ex:inheritance "R" ;
+    rdfs:domain ex:RouterModule ;
+    rdfs:range xsd:decimal .
+
+ex:ramHeadroomGb a owl:DatatypeProperty ;
+    rdfs:label "Свободный запас RAM для ОС (ГБ)"@ru ;
+    ex:inheritance "R" ;
+    ex:onAdded "run_inference" ;
+    rdfs:domain ex:SimulationRun ;
+    rdfs:range xsd:decimal .
+
+ex:recommendation a owl:DatatypeProperty ;
+    rdfs:label "Рекомендация системы"@ru ;
+    ex:inheritance "U" ;
+    rdfs:domain ex:SimulationRun ;
+    rdfs:range xsd:string .
+
+ex:rerouteTriggerSec a owl:DatatypeProperty ;
+    rdfs:label "Интервал перемаршрутизации (с)"@ru ;
+    ex:inheritance "R" ;
+    rdfs:domain ex:RunConfig ;
+    rdfs:range xsd:integer .
+
+ex:routesFailed a owl:DatatypeProperty ;
+    rdfs:label "Отказы маршрутизации (Routes Failed)"@ru ;
+    ex:inheritance "R" ;
+    ex:onAdded "run_inference" ;
+    rdfs:domain ex:SimulationRun ;
+    rdfs:range xsd:integer .
+
+ex:routingMode a owl:DatatypeProperty ;
+    rdfs:label "Режим маршрутизации (тег)"@ru ;
+    ex:inheritance "U" ;
+    rdfs:domain ex:SimulationRun ;
+    rdfs:range xsd:string .
+
+ex:sccRatio a owl:DatatypeProperty ;
+    rdfs:label "Доля заторных циклов (scc)"@ru ;
+    ex:inheritance "R" ;
+    ex:onAdded "run_inference" ;
+    rdfs:domain ex:SimulationRun ;
+    rdfs:range xsd:decimal .
+
+ex:segmentCount a owl:DatatypeProperty ;
+    rdfs:label "Число направленных сегментов"@ru ;
+    ex:inheritance "U" ;
+    rdfs:domain ex:RoadPolygon ;
+    rdfs:range xsd:integer .
+
+ex:slicingMethod a owl:DatatypeProperty ;
+    rdfs:label "Способ вырезки графа"@ru ;
+    ex:inheritance "U" ;
+    rdfs:domain ex:RunConfig ;
+    rdfs:range xsd:string .
+
+ex:spawnMode a owl:DatatypeProperty ;
+    rdfs:label "Режим генерации спроса"@ru ;
+    ex:defaultValue "closed_loop" ;
+    ex:inheritance "S" ;
+    rdfs:domain ex:RunConfig ;
+    rdfs:range xsd:string .
+
+ex:spillbackRatio a owl:DatatypeProperty ;
+    rdfs:label "Доля обратного подпора (spillback)"@ru ;
+    ex:inheritance "R" ;
+    ex:onAdded "run_inference" ;
+    rdfs:domain ex:SimulationRun ;
+    rdfs:range xsd:decimal .
+
+ex:suburbanGateCount a owl:DatatypeProperty ;
+    rdfs:label "Число пригородных ворот"@ru ;
+    ex:inheritance "U" ;
+    rdfs:domain ex:RoadPolygon ;
+    rdfs:range xsd:integer .
+
+ex:tapeMode a owl:DatatypeProperty ;
+    rdfs:label "Режим ленты спроса"@ru ;
+    ex:defaultValue "closed_loop" ;
+    ex:inheritance "S" ;
+    rdfs:domain ex:DemandTape ;
+    rdfs:range xsd:string .
+
+ex:teleports a owl:DatatypeProperty ;
+    rdfs:label "Число телепортов (teleports)"@ru ;
+    ex:inheritance "R" ;
+    ex:onAdded "run_inference" ;
+    rdfs:domain ex:SimulationRun ;
+    rdfs:range xsd:integer .
+
+ex:timeAccountingErrorSec a owl:DatatypeProperty ;
+    rdfs:label "Ошибка учёта времени (time_accounting_error_sec)"@ru ;
+    ex:inheritance "R" ;
+    ex:onAdded "run_inference" ;
+    rdfs:domain ex:SimulationRun ;
+    rdfs:range xsd:decimal .
+
+ex:timeWindow a owl:DatatypeProperty ;
+    rdfs:label "Временное окно моделирования"@ru ;
+    ex:inheritance "U" ;
+    rdfs:domain ex:RunConfig ;
+    rdfs:range xsd:string .
+
+ex:transitionCount a owl:DatatypeProperty ;
+    rdfs:label "Число переходов"@ru ;
+    ex:inheritance "U" ;
+    rdfs:domain ex:RoadPolygon ;
+    rdfs:range xsd:integer .
+
+ex:tripsPerDay a owl:DatatypeProperty ;
+    rdfs:label "Число поездок в сутки"@ru ;
+    ex:inheritance "R" ;
+    rdfs:domain ex:DemandTape ;
+    rdfs:range xsd:integer .
+
+ex:tttSec a owl:DatatypeProperty ;
+    rdfs:label "Суммарное время в пути TTT (sum_demand_time_sec)"@ru ;
+    ex:inheritance "U" ;
+    ex:onAdded "run_inference" ;
+    rdfs:domain ex:SimulationRun ;
+    rdfs:range xsd:decimal .
+
+ex:usesDemandTape a owl:ObjectProperty ;
+    rdfs:label "Лента спроса"@ru ;
+    ex:inheritance "U" ;
+    ex:onRemoved "check_dependent_runs" ;
+    rdfs:domain ex:SimulationRun ;
+    rdfs:range ex:DemandTape .
+
+ex:usesPolicy a owl:ObjectProperty ;
+    rdfs:label "Политика маршрутизации"@ru ;
+    ex:inheritance "U" ;
+    ex:onAdded "run_inference" ;
+    ex:onRemoved "check_dependent_runs" ;
+    rdfs:domain ex:SimulationRun ;
+    rdfs:range ex:RoutingPolicy .
+
+ex:usesPolygon a owl:ObjectProperty ;
+    rdfs:label "Используемый полигон"@ru ;
+    ex:inheritance "S" ;
+    ex:onRemoved "check_dependent_runs" ;
+    rdfs:domain ex:SimulationRun ;
+    rdfs:range ex:RoadPolygon .
+
+ex:usesRouter a owl:ObjectProperty ;
+    rdfs:label "Модуль маршрутизации"@ru ;
+    ex:inheritance "S" ;
+    rdfs:domain ex:SimulationRun ;
+    rdfs:range ex:RouterModule .
+
+ex:validityImpact a owl:DatatypeProperty ;
+    rdfs:label "Влияние на валидность"@ru ;
+    ex:inheritance "U" ;
+    rdfs:domain ex:Defect ;
+    rdfs:range xsd:string .
+
+ex:vdfModel a owl:DatatypeProperty ;
+    rdfs:label "Функция задержки VDF"@ru ;
+    ex:defaultValue "Akcelik VDF=6" ;
+    ex:inheritance "S" ;
+    rdfs:domain ex:RoutingPolicy ;
+    rdfs:range xsd:string .
+
+ex:verifiesTheorem a owl:ObjectProperty ;
+    rdfs:label "Подтверждает теорему"@ru ;
+    ex:inheritance "O" ;
+    rdfs:domain ex:SimulationRun ;
+    rdfs:range ex:Theorem .
+
+ex:wardropGap a owl:DatatypeProperty ;
+    rdfs:label "Относительный разрыв Вардропа (wardrop_relative_gap)"@ru ;
+    ex:inheritance "R" ;
+    ex:onAdded "run_inference" ;
+    rdfs:domain ex:SimulationRun ;
+    rdfs:range xsd:decimal .
+
+ex:Assumption_MCFNoFIFO a ex:Assumption ;
+    rdfs:label "Допущение: потолок MCF K=64 без FIFO и spillback"@ru ;
+    ex:createdAt "2026-12-16T00:45:00+00:00"^^xsd:dateTime ;
+    ex:formalStatement "Верхняя граница 2 588 351 поездок/сут получена потоковой релаксацией без ограничений FIFO и обратного подпора." ;
+    ex:mapsToConcept sn:ModelAssumption ;
+    ex:modifiedBy "kb-architect" .
+
+ex:Assumption_NoTrafficLights a ex:Assumption ;
+    rdfs:label "Допущение: без светофорных фаз (headway = 1.8 с по HCM)"@ru ;
+    ex:createdAt "2026-12-16T00:45:00+00:00"^^xsd:dateTime ;
+    ex:formalStatement "Одна физическая очередь FIFO на направленный сегмент без моделирования фаз светофоров." ;
+    ex:mapsToConcept sn:ModelAssumption ;
+    ex:modifiedBy "kb-architect" .
+
+ex:Assumption_SyntheticOSM a ex:Assumption ;
+    rdfs:label "Допущение: синтетический спрос на OSM-графе Казани"@ru ;
+    ex:createdAt "2026-12-16T00:45:00+00:00"^^xsd:dateTime ;
+    ex:formalStatement "authoritative_real_demand=false: сертификаты относятся к зафиксированному набору заявок и физики, не к реальному спросу города." ;
+    ex:mapsToConcept sn:ModelAssumption ;
+    ex:modifiedBy "kb-architect" .
+
+ex:CchRouterModule a owl:Class ;
+    rdfs:label "Иерархический маршрутизатор CCH"@ru ;
+    ex:createdAt "2026-09-01T10:00:00+00:00"^^xsd:dateTime ;
+    ex:frameKind "prototype_object" ;
+    ex:mapsToConcept sn:CchElimTreeRouter ;
+    ex:modifiedBy "kb-architect" ;
+    rdfs:subClassOf ex:DynamicRouterModule .
+
+ex:Config_24h_70k_LegacyTeleport a ex:RunConfig ;
+    rdfs:label "Конфигурация: 24ч, 70 000 агентов, closed_loop, легаси-телепорт"@ru ;
+    ex:agentCount 70000 ;
+    ex:conflictResolution "legacy_teleport" ;
+    ex:controlTags "alt_static,no_pigou" ;
+    ex:createdAt "2026-12-16T01:38:00+00:00"^^xsd:dateTime ;
+    ex:durationSec 86400 ;
+    ex:graphScalePct 100 ;
+    ex:mapsToConcept sn:RunConfiguration ;
+    ex:modifiedBy "kb-architect" ;
+    ex:rerouteTriggerSec 60 ;
+    ex:slicingMethod "full_city_100pct" ;
+    ex:spawnMode "closed_loop" ;
+    ex:timeWindow "48h" .
+
+ex:Config_24h_70k_UE_PIBT a ex:RunConfig ;
+    rdfs:label "Конфигурация: 24ч, 70 000 агентов, closed_loop, UE + PIBT"@ru ;
+    ex:agentCount 70000 ;
+    ex:conflictResolution "PIBT" ;
+    ex:controlTags "wardrop_ue,cch,lane_physics_hcm" ;
+    ex:createdAt "2026-12-16T01:38:00+00:00"^^xsd:dateTime ;
+    ex:durationSec 86400 ;
+    ex:graphScalePct 100 ;
+    ex:mapsToConcept sn:RunConfiguration ;
+    ex:modifiedBy "kb-architect" ;
+    ex:rerouteTriggerSec 5 ;
+    ex:slicingMethod "full_city_100pct" ;
+    ex:spawnMode "closed_loop" ;
+    ex:timeWindow "00:00-24:00" .
+
+ex:Config_72h_70k_SO_VDF6_PIBT a ex:RunConfig ;
+    rdfs:label "Конфигурация: 72ч, 70 000 агентов, closed_loop, SO + Akcelik VDF=6 + PIBT"@ru ;
+    ex:agentCount 70000 ;
+    ex:conflictResolution "PIBT" ;
+    ex:controlTags "wardrop_so,pigou_tax,vdf6,cch,pibt_fail_cache" ;
+    ex:createdAt "2026-12-16T01:38:00+00:00"^^xsd:dateTime ;
+    ex:durationSec 259200 ;
+    ex:graphScalePct 100 ;
+    ex:mapsToConcept sn:RunConfiguration ;
+    ex:modifiedBy "kb-architect" ;
+    ex:rerouteTriggerSec 30 ;
+    ex:slicingMethod "full_city_100pct" ;
+    ex:spawnMode "closed_loop" ;
+    ex:timeWindow "72h" .
+
+ex:DeadlockModule a owl:Class ;
+    rdfs:label "Подсистема разрешения блокировок"@ru ;
+    ex:createdAt "2026-09-01T10:00:00+00:00"^^xsd:dateTime ;
+    ex:frameKind "prototype_object" ;
+    ex:mapsToConcept sn:DeadlockMitigationSystem ;
+    ex:modifiedBy "kb-architect" ;
+    rdfs:subClassOf ex:CoreModule .
+
+ex:Defect_AgentTeleportation a ex:Defect ;
+    rdfs:label "Дефект: телепортация агентов (TD-ALT: 1 480 200 телепортов)"@ru ;
+    ex:createdAt "2026-12-16T00:45:00+00:00"^^xsd:dateTime ;
+    ex:defectCause "Принудительное удаление/телепортация заблокированных агентов в историческом TD-ALT вместо честного разрешения клинчей" ;
+    ex:defectStatus "mitigated_by_pibt_v5" ;
+    ex:mapsToConcept sn:SimulationDefect ;
+    ex:modifiedBy "kb-architect" ;
+    ex:validityImpact "invalidates_run" .
+
+ex:InvariantViolationSituation a owl:Class ;
+    rdfs:label "Нетипичная ситуация: нарушение физических инвариантов"@ru ;
+    ex:createdAt "2026-09-01T10:00:00+00:00"^^xsd:dateTime ;
+    ex:frameKind "situation" ;
+    ex:isAtypical true ;
+    ex:mapsToConcept sn:RuleZeroTeleports ;
+    ex:modifiedBy "kb-architect" ;
+    rdfs:subClassOf ex:Situation .
+
+ex:KinematicsModule a owl:Class ;
+    rdfs:label "Подсистема кинематики PIBT"@ru ;
+    ex:createdAt "2026-09-01T10:00:00+00:00"^^xsd:dateTime ;
+    ex:frameKind "prototype_object" ;
+    ex:mapsToConcept sn:KinematicsSystem ;
+    ex:modifiedBy "kb-architect" ;
+    rdfs:subClassOf ex:CoreModule .
+
+ex:Lit_Coffman1971_Deadlocks a ex:LiteratureSource ;
+    rdfs:label "Coffman, Elphick & Shoshani (1971) — Условия взаимной блокировки"@ru ;
+    ex:createdAt "2026-12-16T02:00:00+00:00"^^xsd:dateTime ;
+    ex:doi "https://doi.org/10.1145/356586.356588" ;
+    ex:formalStatement "ACM Computing Surveys, 3(2), 67-78. 4 условия дедлока; применены для CAP-гейтинга и полного отказа от телепортов." ;
+    ex:mapsToConcept sn:LiteratureSourceConcept ;
+    ex:modifiedBy "kb-architect" .
+
+ex:Lit_DavidsonAkcelik_VDF a ex:LiteratureSource ;
+    rdfs:label "Davidson (1966), Akcelik (1978, 1991), Rose & Raymond (1992) — Функции задержки VDF"@ru ;
+    ex:createdAt "2026-12-16T02:00:00+00:00"^^xsd:dateTime ;
+    ex:doi "https://doi.org/10.1080/03081069208717489" ;
+    ex:formalStatement "Гиперболическая функция Дэвидсона и её гладкая временная форма Akcelik (HCM 2000, VDF=4/6) для перенасыщенных режимов (x >= 1)." ;
+    ex:mapsToConcept sn:LiteratureSourceConcept ;
+    ex:modifiedBy "kb-architect" .
+
+ex:Lit_Dibbelt2016_CCH_TDALT a ex:LiteratureSource ;
+    rdfs:label "Dibbelt et al. (2016), Delling & Wagner (2007), Nannicini et al. (2012) — CCH и TD-ALT"@ru ;
+    ex:createdAt "2026-12-16T02:00:00+00:00"^^xsd:dateTime ;
+    ex:doi "https://doi.org/10.1145/2886843" ;
+    ex:formalStatement "ACM JEA 21(1) (CCH), WEA 2007 (10.1007/978-3-540-72845-0_5, ALT), Networks 59(2) (10.1002/net.20438, A*). Эволюция ALT 1.99 мс -> MLD-SIMD -> CCH 11.16 мкс (178.27x)." ;
+    ex:mapsToConcept sn:LiteratureSourceConcept ;
+    ex:modifiedBy "kb-architect" .
+
+ex:Lit_Okumura2022_PIBT a ex:LiteratureSource ;
+    rdfs:label "Okumura et al. (2022) — Priority Inheritance with Backtracking (PIBT)"@ru ;
+    ex:createdAt "2026-12-16T02:00:00+00:00"^^xsd:dateTime ;
+    ex:doi "https://doi.org/10.1016/j.artint.2022.103752" ;
+    ex:formalStatement "Artificial Intelligence, 310, 103752 (arXiv:1901.11282). Итеративный MAPF на однородных сетках; в Traffic Core перенесён на 1D-мезоскопический дорожный граф без телепортов." ;
+    ex:mapsToConcept sn:LiteratureSourceConcept ;
+    ex:modifiedBy "kb-architect" .
+
+ex:Lit_Pigou1920_Roughgarden2002 a ex:LiteratureSource ;
+    rdfs:label "Pigou (1920), Roughgarden & Tardos (2002) — Налог Пигу и цена анархии"@ru ;
+    ex:createdAt "2026-12-16T02:00:00+00:00"^^xsd:dateTime ;
+    ex:doi "https://doi.org/10.1145/506147.506153" ;
+    ex:formalStatement "Journal of the ACM, 49(2), 236-259. Интернализация экстерналий заторов маржинальным налогом; в Traffic Core — точная дискретная разность для неделимых агентов." ;
+    ex:mapsToConcept sn:LiteratureSourceConcept ;
+    ex:modifiedBy "kb-architect" .
+
+ex:Lit_Varaiya2013_MaxPressure a ex:LiteratureSource ;
+    rdfs:label "Varaiya (2013) — Max-Pressure Control / Max-Pressure Merge"@ru ;
+    ex:createdAt "2026-12-16T02:00:00+00:00"^^xsd:dateTime ;
+    ex:doi "https://doi.org/10.1016/j.trc.2013.08.014" ;
+    ex:formalStatement "Transportation Research Part C, 36, 177-195. Децентрализованное управление по давлению очередей; в Traffic Core перенесено на арбитраж слияний (occ/cap)." ;
+    ex:mapsToConcept sn:LiteratureSourceConcept ;
+    ex:modifiedBy "kb-architect" .
+
+ex:Lit_Wardrop1952_Beckmann1956 a ex:LiteratureSource ;
+    rdfs:label "Wardrop (1952), Beckmann et al. (1956) — 1-й и 2-й принципы Вардропа и потенциал Бекмана"@ru ;
+    ex:createdAt "2026-12-16T02:00:00+00:00"^^xsd:dateTime ;
+    ex:doi "https://doi.org/10.1680/ipeds.1952.11259" ;
+    ex:formalStatement "Proceedings of the Institution of Civil Engineers, 1(3), 325-362. 1-й принцип (UE) и 2-й принцип (SO); перенос на дискретную 1D-мезоскопику с FIFO и spillback." ;
+    ex:mapsToConcept sn:LiteratureSourceConcept ;
+    ex:modifiedBy "kb-architect" .
+
+ex:Policy_TDALT a ex:RoutingPolicy ;
+    rdfs:label "Политика TD-ALT (исторический эталон kazan_48h_512)"@ru ;
+    ex:createdAt "2026-09-05T12:07:00+00:00"^^xsd:dateTime ;
+    ex:mapsToConcept sn:RoutingPolicyConfig ;
+    ex:modifiedBy "kb-architect" ;
+    ex:pigouMultiplier 0.0 ;
+    ex:policyCode "TD-ALT" ;
+    ex:vdfModel "TD-ALT Legacy" .
+
+ex:Router_TDALT a ex:DynamicRouterModule ;
+    rdfs:label "TDALTRouter (базовый ALT, 1.99 мс)"@ru ;
+    ex:createdAt "2026-09-05T12:17:00+00:00"^^xsd:dateTime ;
+    ex:mapsToConcept sn:TDALTRouter ;
+    ex:modifiedBy "kb-architect" ;
+    ex:partOfEngine ex:Engine_TrafficEngine ;
+    ex:queryLatencyUs 1990.0 .
+
+ex:SimulationEngineerRole a owl:Class ;
+    rdfs:label "Инженер моделирования"@ru ;
+    ex:createdAt "2026-09-01T10:00:00+00:00"^^xsd:dateTime ;
+    ex:frameKind "prototype_role" ;
+    ex:mapsToConcept sn:SimulationEngineer ;
+    ex:modifiedBy "kb-architect" ;
+    rdfs:subClassOf ex:Role .
+
+ex:SystemOptimumAchievedSituation a owl:Class ;
+    rdfs:label "Достижение системного оптимума (SO)"@ru ;
+    ex:createdAt "2026-09-01T10:00:00+00:00"^^xsd:dateTime ;
+    ex:frameKind "situation" ;
+    ex:isAtypical false ;
+    ex:mapsToConcept sn:OptimizationGoal ;
+    ex:modifiedBy "kb-architect" ;
+    rdfs:subClassOf ex:Situation .
+
+ex:TelemetryFormat a owl:Class ;
+    rdfs:label "Бинарный формат телеметрии и геометрии"@ru ;
+    ex:createdAt "2026-12-16T01:20:00+00:00"^^xsd:dateTime ;
+    ex:frameKind "prototype_object" ;
+    ex:mapsToConcept sn:TelemetryFormatConcept ;
+    ex:modifiedBy "kb-architect" ;
+    rdfs:subClassOf ex:Entity .
+
+ex:TrafficResearcherRole a owl:Class ;
+    rdfs:label "Исследователь транспортных потоков"@ru ;
+    ex:createdAt "2026-09-01T10:00:00+00:00"^^xsd:dateTime ;
+    ex:frameKind "prototype_role" ;
+    ex:mapsToConcept sn:TrafficResearcher ;
+    ex:modifiedBy "kb-architect" ;
+    rdfs:subClassOf ex:Role .
+
+ex:VolumeModule a owl:Class ;
+    rdfs:label "Менеджер объёмов и загруженности"@ru ;
+    ex:createdAt "2026-09-01T10:00:00+00:00"^^xsd:dateTime ;
+    ex:frameKind "prototype_object" ;
+    ex:mapsToConcept sn:VolumeManager ;
+    ex:modifiedBy "kb-architect" ;
+    rdfs:subClassOf ex:CoreModule .
+
+ex:Assumption_AtomicNashVsWardrop a ex:Assumption ;
+    rdfs:label "Допущение: атомарное ε-Nash вместо безатомного предела Вардропа"@ru ;
+    ex:createdAt "2026-12-16T00:45:00+00:00"^^xsd:dateTime ;
+    ex:formalStatement "Для конечного числа целочисленных агентов (70 000) корректна концепция атомарного ε-Nash." ;
+    ex:mapsToConcept sn:ModelAssumption ;
+    ex:modifiedBy "kb-architect" .
+
+ex:ExperimentAuditorRole a owl:Class ;
+    rdfs:label "Аудитор инвариантов"@ru ;
+    ex:createdAt "2026-09-01T10:00:00+00:00"^^xsd:dateTime ;
+    ex:frameKind "prototype_role" ;
+    ex:mapsToConcept sn:ExperimentAuditor ;
+    ex:modifiedBy "kb-architect" ;
+    rdfs:subClassOf ex:Role .
+
+ex:NormalSimulationSituation a owl:Class ;
+    rdfs:label "Штатный режим симуляции"@ru ;
+    ex:createdAt "2026-09-01T10:00:00+00:00"^^xsd:dateTime ;
+    ex:frameKind "situation" ;
+    ex:isAtypical false ;
+    ex:mapsToConcept sn:SimulationRunProcess ;
+    ex:modifiedBy "kb-architect" ;
+    rdfs:subClassOf ex:Situation .
+
+ex:Policy_OnlineUE a ex:RoutingPolicy ;
+    rdfs:label "Политика online_UE + PIBT-v5 + CCH"@ru ;
+    ex:createdAt "2026-09-05T12:08:00+00:00"^^xsd:dateTime ;
+    ex:mapsToConcept sn:RoutingPolicyConfig ;
+    ex:modifiedBy "kb-architect" ;
+    ex:pigouMultiplier 0.0 ;
+    ex:policyCode "online_UE" ;
+    ex:vdfModel "Akcelik VDF=6" ;
+    skos:hiddenLabel "UE, online_UE, R-DUE" .
+
+ex:Theory_LagrangianMCF a ex:Theory ;
+    rdfs:label "24-слотовая Лагранжева двойственность многопродуктового потока (MCF)"@ru ;
+    ex:citedSource ex:Lit_Dibbelt2016_CCH_TDALT ;
+    ex:createdAt "2026-12-16T00:45:00+00:00"^^xsd:dateTime ;
+    ex:formalStatement "Офлайн-релаксация 24h Lagrangian MCF (K=64 зон) для получения строгой верхней границы суточной пропускной способности." ;
+    ex:mapsToConcept sn:MathematicalTheory ;
+    ex:modifiedBy "kb-architect" .
+
+ex:Theory_VDF_Akcelik a ex:Theory ;
+    rdfs:label "Функция объёмно-временной задержки (Дэвидсона / Akcelik HCM 2000)"@ru ;
+    ex:citedSource ex:Lit_DavidsonAkcelik_VDF ;
+    ex:createdAt "2026-12-16T01:20:00+00:00"^^xsd:dateTime ;
+    ex:formalStatement "Временная форма Akcelik HCM 2000 (VDF=6, eps_e = 8*J_A / (Q_e * T_eff)) и гиперболическая кривая Дэвидсона с дискретной разностью c(x+1)+x*(c(x+1)-c(x))." ;
+    ex:mapsToConcept sn:MathematicalTheory ;
+    ex:modifiedBy "kb-architect" ;
+    skos:hiddenLabel "VDF, VDF=4, VDF=6, Akcelik VDF" .
+
+ex:VisualizationTool a owl:Class ;
+    rdfs:label "Инструмент визуализации и рендеринга"@ru ;
+    ex:createdAt "2026-12-16T01:20:00+00:00"^^xsd:dateTime ;
+    ex:frameKind "prototype_object" ;
+    ex:mapsToConcept sn:VisualizationToolConcept ;
+    ex:modifiedBy "kb-architect" ;
+    rdfs:subClassOf ex:SystemComponent .
+
+ex:Config_4h_70k_Peak_SO a ex:RunConfig ;
+    rdfs:label "Конфигурация: 4ч вечерний пик, 70 000 агентов, closed_loop, SO + VDF=6"@ru ;
+    ex:agentCount 70000 ;
+    ex:conflictResolution "PIBT" ;
+    ex:controlTags "wardrop_so,pigou_tax,vdf6,evening_peak" ;
+    ex:createdAt "2026-12-16T01:38:00+00:00"^^xsd:dateTime ;
+    ex:durationSec 14400 ;
+    ex:graphScalePct 100 ;
+    ex:mapsToConcept sn:RunConfiguration ;
+    ex:modifiedBy "kb-architect" ;
+    ex:rerouteTriggerSec 5 ;
+    ex:slicingMethod "full_city_peak_window" ;
+    ex:spawnMode "closed_loop" ;
+    ex:timeWindow "16:00-20:00" .
+
+ex:DeadlockBreaker a owl:Class ;
+    rdfs:label "Механизм разрыва цикла Коффмана"@ru ;
+    ex:createdAt "2026-12-16T01:38:00+00:00"^^xsd:dateTime ;
+    ex:frameKind "prototype_object" ;
+    ex:mapsToConcept sn:DeadlockResolutionMechanism ;
+    ex:modifiedBy "kb-architect" ;
+    rdfs:subClassOf ex:CoreModule .
+
+ex:DynamicRouterModule a owl:Class ;
+    rdfs:label "Динамический маршрутизатор"@ru ;
+    ex:createdAt "2026-09-01T10:00:00+00:00"^^xsd:dateTime ;
+    ex:frameKind "prototype_object" ;
+    ex:mapsToConcept sn:DynamicRouter ;
+    ex:modifiedBy "kb-architect" ;
+    rdfs:subClassOf ex:RouterModule .
+
+ex:LagrangianBound a owl:Class ;
+    rdfs:label "Офлайн-граница 24h Lagrangian MCF"@ru ;
+    ex:createdAt "2026-09-01T10:00:00+00:00"^^xsd:dateTime ;
+    ex:frameKind "prototype_object" ;
+    ex:mapsToConcept sn:LagrangianMCFBound ;
+    ex:modifiedBy "kb-architect" ;
+    rdfs:subClassOf ex:Entity .
+
+ex:Policy_Super3277_v5 a ex:RoutingPolicy ;
+    rdfs:label "Политика Super-3277 MP=0 v5 + CCH"@ru ;
+    ex:createdAt "2026-09-05T12:09:00+00:00"^^xsd:dateTime ;
+    ex:mapsToConcept sn:RoutingPolicyConfig ;
+    ex:modifiedBy "kb-architect" ;
+    ex:pigouMultiplier 0.5 ;
+    ex:policyCode "Super-3277_v5" ;
+    ex:vdfModel "Akcelik VDF=6" ;
+    skos:hiddenLabel "Super-3277, peak10_hyp2_mp0" .
+
+ex:RouterModule a owl:Class ;
+    rdfs:label "Модуль маршрутизации"@ru ;
+    ex:createdAt "2026-09-01T10:00:00+00:00"^^xsd:dateTime ;
+    ex:frameKind "prototype_object" ;
+    ex:mapsToConcept sn:RoutingModule ;
+    ex:modifiedBy "kb-architect" ;
+    rdfs:subClassOf ex:CoreModule .
+
+ex:CoffmanCondition a owl:Class ;
+    rdfs:label "Условие взаимоблокировки Коффмана"@ru ;
+    ex:createdAt "2026-12-16T01:38:00+00:00"^^xsd:dateTime ;
+    ex:frameKind "prototype_object" ;
+    ex:mapsToConcept sn:CoffmanDeadlockConditions ;
+    ex:modifiedBy "kb-architect" ;
+    rdfs:subClassOf ex:Entity .
+
+ex:Config_24h_70k_SO_VDF6_PIBT a ex:RunConfig ;
+    rdfs:label "Конфигурация: 24ч, 70 000 агентов, closed_loop, SO + Akcelik VDF=6 + PIBT"@ru ;
+    ex:agentCount 70000 ;
+    ex:conflictResolution "PIBT" ;
+    ex:controlTags "wardrop_so,pigou_tax,vdf6,cch,lane_physics_hcm" ;
+    ex:createdAt "2026-12-16T01:38:00+00:00"^^xsd:dateTime ;
+    ex:durationSec 86400 ;
+    ex:graphScalePct 100 ;
+    ex:mapsToConcept sn:RunConfiguration ;
+    ex:modifiedBy "kb-architect" ;
+    ex:rerouteTriggerSec 30 ;
+    ex:slicingMethod "full_city_100pct" ;
+    ex:spawnMode "closed_loop" ;
+    ex:timeWindow "00:00-24:00" .
+
+ex:Gate_0_FieldOnly a ex:EvidenceGate ;
+    rdfs:label "Gate 0: FieldOnly (MPR_requests = 0, единый снимок)"@ru ;
+    ex:createdAt "2026-12-16T00:45:00+00:00"^^xsd:dateTime ;
+    ex:formalStatement "Отсутствие несанкционированных перестроений маршрутов вне поля, единый снимок графа." ;
+    ex:mapsToConcept sn:EvidenceGateConcept ;
+    ex:modifiedBy "kb-architect" .
+
+ex:Optimization a owl:Class ;
+    rdfs:label "Оптимизация производительности и памяти"@ru ;
+    ex:createdAt "2026-12-16T01:20:00+00:00"^^xsd:dateTime ;
+    ex:frameKind "prototype_object" ;
+    ex:mapsToConcept sn:PerformanceOptimization ;
+    ex:modifiedBy "kb-architect" ;
+    rdfs:subClassOf ex:Entity .
+
+ex:Role a owl:Class ;
+    rdfs:label "Роль участника"@ru ;
+    ex:createdAt "2026-09-01T10:00:00+00:00"^^xsd:dateTime ;
+    ex:frameKind "prototype_role" ;
+    ex:mapsToConcept sn:ParticipantRole ;
+    ex:modifiedBy "kb-architect" ;
+    rdfs:subClassOf ex:Entity .
+
+ex:SystemComponent a owl:Class ;
+    rdfs:label "Программный компонент Traffic Core"@ru ;
+    ex:createdAt "2026-09-01T10:00:00+00:00"^^xsd:dateTime ;
+    ex:frameKind "prototype_object" ;
+    ex:mapsToConcept sn:SoftwareComponent ;
+    ex:modifiedBy "kb-architect" ;
+    rdfs:subClassOf ex:Entity .
+
+ex:Theorem_CCH_Exactness a ex:Theorem ;
+    rdfs:label "Точность и ускорение CchElimTreeRouter (11.16 мкс, 178.27x к ALT)"@ru ;
+    ex:createdAt "2026-12-16T00:45:00+00:00"^^xsd:dateTime ;
+    ex:formalStatement "QueryCompressedPath + PopNextHop: 11.16 мкс против 1990 мкс у базового ALT, 0% петель, 100% совпадение расстояний." ;
+    ex:mapsToConcept sn:FormalTheorem ;
+    ex:modifiedBy "kb-architect" .
+
+ex:DemandTape a owl:Class ;
+    rdfs:label "Лента спроса demand_tape"@ru ;
+    ex:createdAt "2026-09-01T10:00:00+00:00"^^xsd:dateTime ;
+    ex:frameKind "prototype_object" ;
+    ex:mapsToConcept sn:KazanDemandTape ;
+    ex:modifiedBy "kb-architect" ;
+    rdfs:subClassOf ex:Entity .
+
+ex:EvidenceGate a owl:Class ;
+    rdfs:label "Критерий приёмки прогона"@ru ;
+    ex:createdAt "2026-12-16T00:45:00+00:00"^^xsd:dateTime ;
+    ex:frameKind "prototype_object" ;
+    ex:mapsToConcept sn:EvidenceGateConcept ;
+    ex:modifiedBy "kb-architect" ;
+    rdfs:subClassOf ex:Entity ;
+    skos:hiddenLabel "EvidenceGate" .
+
+ex:Gate_1_Invariants a ex:EvidenceGate ;
+    rdfs:label "Gate 1: Физические инварианты (teleports=0, Routes Failed=0, error=0.0)"@ru ;
+    ex:createdAt "2026-12-16T00:45:00+00:00"^^xsd:dateTime ;
+    ex:formalStatement "teleports = 0, Routes Failed = 0, time_accounting_error_sec = 0.0, in_cycle = 0, резерв RAM для ОС." ;
+    ex:mapsToConcept sn:EvidenceGateConcept ;
+    ex:modifiedBy "kb-architect" .
+
+ex:Gate_3_City70kPairwise a ex:EvidenceGate ;
+    rdfs:label "Gate 3: Парный суточный прогон 100% Казани (70k, R-D-3, 86 400 тиков)"@ru ;
+    ex:createdAt "2026-12-16T00:45:00+00:00"^^xsd:dateTime ;
+    ex:formalStatement "Верификация пропускной способности в доказанной вилке [681 522, 2 588 351] поездок/сут." ;
+    ex:mapsToConcept sn:EvidenceGateConcept ;
+    ex:modifiedBy "kb-architect" .
+
+ex:Theorem_Kazan70k_Bounds a ex:Theorem ;
+    rdfs:label "Доказанная вилка СО на 100% Казани (70k): [681 522, 2 588 351] поездок/сут"@ru ;
+    ex:createdAt "2026-12-16T00:45:00+00:00"^^xsd:dateTime ;
+    ex:formalStatement "Нижняя граница: 681 522 (online_UE + PIBT-v5 + CCH); верхняя без FIFO: 2 588 351 (24h Lagrangian MCF K=64, -38.7% к границе Литтла 4 219 215)." ;
+    ex:hasAssumption ex:Assumption_MCFNoFIFO,
+        ex:Assumption_NoTrafficLights,
+        ex:Assumption_SyntheticOSM ;
+    ex:mapsToConcept sn:FormalTheorem ;
+    ex:modifiedBy "kb-architect" .
+
+ex:Theory_CoffmanPIBT a ex:Theory ;
+    rdfs:label "Теория взаимоблокировок Коффмана и локальный арбитраж PIBT"@ru ;
+    ex:citedSource ex:Lit_Coffman1971_Deadlocks,
+        ex:Lit_Okumura2022_PIBT,
+        ex:Lit_Varaiya2013_MaxPressure ;
+    ex:createdAt "2026-12-16T00:45:00+00:00"^^xsd:dateTime ;
+    ex:formalStatement "Обнаружение циклов StrictCapDetector и приоритетное продвижение StepStrictPriorityRoundV2 (PIBT-v5) без телепортации." ;
+    ex:mapsToConcept sn:MathematicalTheory ;
+    ex:modifiedBy "kb-architect" .
+
+ex:Theory_WardropPigou a ex:Theory ;
+    rdfs:label "1-й и 2-й принципы Вардропа (UE и SO) и механизм налога Пигу"@ru ;
+    ex:citedSource ex:Lit_Pigou1920_Roughgarden2002,
+        ex:Lit_Wardrop1952_Beckmann1956 ;
+    ex:createdAt "2026-12-16T00:45:00+00:00"^^xsd:dateTime ;
+    ex:formalStatement "Оба равновесия — Вардропа: 1-й принцип (UE, пользовательское равновесие) и 2-й принцип (SO, системный оптимум); налог Пигу (гиперболическая / Akcelik VDF=6 маржинальная стоимость) служит механизмом перевода потока от 1-го ко 2-му принципу Вардропа." ;
+    ex:mapsToConcept sn:MathematicalTheory ;
+    ex:modifiedBy "kb-architect" .
+
+ex:Engine_TrafficEngine a ex:CoreModule ;
+    rdfs:label "Движок TrafficEngine"@ru ;
+    ex:createdAt "2026-09-05T12:15:00+00:00"^^xsd:dateTime ;
+    ex:mapsToConcept sn:TrafficEngine ;
+    ex:modifiedBy "kb-architect" .
+
+ex:FutureExtension a owl:Class ;
+    rdfs:label "План развития и масштабирования"@ru ;
+    ex:createdAt "2026-12-16T00:45:00+00:00"^^xsd:dateTime ;
+    ex:frameKind "prototype_object" ;
+    ex:mapsToConcept sn:FutureExtensionConcept ;
+    ex:modifiedBy "kb-architect" ;
+    rdfs:subClassOf ex:Entity .
+
+ex:RoadPolygon a owl:Class ;
+    rdfs:label "Транспортный полигон"@ru ;
+    ex:createdAt "2026-09-01T10:00:00+00:00"^^xsd:dateTime ;
+    ex:frameKind "prototype_object" ;
+    ex:mapsToConcept sn:KazanPolygon ;
+    ex:modifiedBy "kb-architect" ;
+    rdfs:subClassOf ex:Entity .
+
+ex:Situation a owl:Class ;
+    rdfs:label "Ситуация моделирования"@ru ;
+    ex:createdAt "2026-09-01T10:00:00+00:00"^^xsd:dateTime ;
+    ex:frameKind "situation" ;
+    ex:modifiedBy "kb-architect" ;
+    rdfs:subClassOf ex:Entity .
+
+ex:Theory_MesoscopicLanePhysics a ex:Theory ;
+    rdfs:label "1D-мезоскопическая физика с полосностью (TRAFFIC_LANE_PHYSICS=1)"@ru ;
+    ex:createdAt "2026-12-16T00:45:00+00:00"^^xsd:dateTime ;
+    ex:formalStatement "EdgeGap = car_len / lanes, headway = 1.8 с по HCM, строгая физическая очередь FIFO и обратный подпор (spillback)." ;
+    ex:mapsToConcept sn:MathematicalTheory ;
+    ex:modifiedBy "kb-architect" .
+
+ex:Theory a owl:Class ;
+    rdfs:label "Математическая теория"@ru ;
+    ex:createdAt "2026-12-16T00:45:00+00:00"^^xsd:dateTime ;
+    ex:frameKind "prototype_object" ;
+    ex:mapsToConcept sn:MathematicalTheory ;
+    ex:modifiedBy "kb-architect" ;
+    rdfs:subClassOf ex:Entity .
+
+ex:CoreModule a owl:Class ;
+    rdfs:label "Модуль ядра симуляции"@ru ;
+    ex:createdAt "2026-09-01T10:00:00+00:00"^^xsd:dateTime ;
+    ex:frameKind "prototype_object" ;
+    ex:mapsToConcept sn:CoreEngineModule ;
+    ex:modifiedBy "kb-architect" ;
+    rdfs:subClassOf ex:SystemComponent .
+
+ex:Policy_HYP2 a ex:RoutingPolicy ;
+    rdfs:label "Политика HYP_MODE=2 (Пигу по гиперболе + CCH, чемпион 70k)"@ru ;
+    ex:createdAt "2026-09-05T12:09:30+00:00"^^xsd:dateTime ;
+    ex:mapsToConcept sn:RoutingPolicyConfig ;
+    ex:modifiedBy "kb-architect" ;
+    ex:pigouMultiplier 1.0 ;
+    ex:policyCode "HYP_MODE_2" ;
+    ex:vdfModel "Hyperbolic Pigou VDF" ;
+    skos:hiddenLabel "HYP_MODE=2, SO, davidson_so, t7_lead_so" .
+
+ex:RoutingPolicy a owl:Class ;
+    rdfs:label "Политика маршрутизации"@ru ;
+    ex:createdAt "2026-09-01T10:00:00+00:00"^^xsd:dateTime ;
+    ex:frameKind "prototype_object" ;
+    ex:mapsToConcept sn:RoutingPolicyConfig ;
+    ex:modifiedBy "kb-architect" ;
+    rdfs:subClassOf ex:Entity .
+
+ex:User_Auditor1 a ex:ExperimentAuditorRole ;
+    rdfs:label "Аудитор физических инвариантов"@ru ;
+    ex:createdAt "2026-09-05T12:27:00+00:00"^^xsd:dateTime ;
+    ex:mapsToConcept sn:ExperimentAuditor ;
+    ex:modifiedBy "kb-architect" .
+
+ex:User_Researcher1 a ex:TrafficResearcherRole ;
+    rdfs:label "Исследователь (магистрант ИУ12)"@ru ;
+    ex:createdAt "2026-09-05T12:25:00+00:00"^^xsd:dateTime ;
+    ex:mapsToConcept sn:TrafficResearcher ;
+    ex:modifiedBy "kb-architect" .
+
+ex:LiteratureSource a owl:Class ;
+    rdfs:label "Научный первоисточник (DOI)"@ru ;
+    ex:createdAt "2026-12-16T02:00:00+00:00"^^xsd:dateTime ;
+    ex:frameKind "prototype_object" ;
+    ex:mapsToConcept sn:LiteratureSourceConcept ;
+    ex:modifiedBy "kb-architect" ;
+    rdfs:subClassOf ex:Entity .
+
+ex:Assumption a owl:Class ;
+    rdfs:label "Зона допущений модели"@ru ;
+    ex:createdAt "2026-12-16T00:45:00+00:00"^^xsd:dateTime ;
+    ex:frameKind "prototype_object" ;
+    ex:mapsToConcept sn:ModelAssumption ;
+    ex:modifiedBy "kb-architect" ;
+    rdfs:subClassOf ex:Entity .
+
+ex:Theorem a owl:Class ;
+    rdfs:label "Теорема / доказанное утверждение"@ru ;
+    ex:createdAt "2026-12-16T00:45:00+00:00"^^xsd:dateTime ;
+    ex:frameKind "prototype_object" ;
+    ex:mapsToConcept sn:FormalTheorem ;
+    ex:modifiedBy "kb-architect" ;
+    rdfs:subClassOf ex:Entity .
+
+ex:Router_CchElimTree a ex:CchRouterModule ;
+    rdfs:label "CchElimTreeRouter (QueryCompressedPath + PopNextHop)"@ru ;
+    ex:createdAt "2026-09-05T12:16:00+00:00"^^xsd:dateTime ;
+    ex:mapsToConcept sn:CchElimTreeRouter ;
+    ex:modifiedBy "kb-architect" ;
+    ex:partOfEngine ex:Engine_TrafficEngine ;
+    ex:queryLatencyUs 11.16 .
+
+ex:DemandTape_Kazan_70k a ex:DemandTape ;
+    rdfs:label "Основной сценарий R-D-3: Казань 100%, пул 70 000 агентов (~2.5 млн поездок/сут)"@ru ;
+    ex:createdAt "2026-09-05T12:04:00+00:00"^^xsd:dateTime ;
+    ex:demandScale "70k_RD3" ;
+    ex:mapsToConcept sn:KazanDemandTape ;
+    ex:modifiedBy "kb-architect" ;
+    ex:tapeMode "closed_pool_70k" ;
+    ex:tripsPerDay 2500000 .
+
+ex:KazanPolygon1x1 a ex:RoadPolygon ;
+    rdfs:label "Полигон Казань (1:1)"@ru ;
+    ex:createdAt "2026-09-05T12:00:00+00:00"^^xsd:dateTime ;
+    ex:h3ZoneCount 670 ;
+    ex:mapsToConcept sn:KazanPolygon ;
+    ex:modifiedBy "kb-architect" ;
+    ex:segmentCount 160689 ;
+    ex:suburbanGateCount 5 ;
+    ex:transitionCount 444626 .
+
+ex:MCF_Kazan_24h_70k a ex:LagrangianBound ;
+    rdfs:label "Граница 24h Lagrangian MCF (K=64, Казань 100%, C_max^SO = 2 588 351 поездок/сут)"@ru ;
+    ex:createdAt "2026-09-10T09:00:00+00:00"^^xsd:dateTime ;
+    ex:mapsToConcept sn:LagrangianMCFBound ;
+    ex:mcfUpperBoundTrips 2588351 ;
+    ex:modifiedBy "kb-architect" .
+
+ex:RejectedHypothesis a owl:Class ;
+    rdfs:label "Отбракованная гипотеза"@ru ;
+    ex:createdAt "2026-12-16T01:20:00+00:00"^^xsd:dateTime ;
+    ex:frameKind "prototype_object" ;
+    ex:mapsToConcept sn:RejectedHypothesisConcept ;
+    ex:modifiedBy "kb-architect" ;
+    rdfs:subClassOf ex:Entity .
+
+ex:RunConfig a owl:Class ;
+    rdfs:label "Конфигурация запуска эксперимента"@ru ;
+    ex:createdAt "2026-12-16T01:38:00+00:00"^^xsd:dateTime ;
+    ex:frameKind "prototype_object" ;
+    ex:mapsToConcept sn:RunConfiguration ;
+    ex:modifiedBy "kb-architect" ;
+    rdfs:subClassOf ex:Entity ;
+    skos:hiddenLabel "RunConfig" .
+
+ex:Entity a owl:Class ;
+    rdfs:label "Сущность предметной области"@ru ;
+    ex:createdAt "2026-09-01T10:00:00+00:00"^^xsd:dateTime ;
+    ex:frameKind "prototype_object" ;
+    ex:modifiedBy "kb-architect" .
+
+ex:Defect a owl:Class ;
+    rdfs:label "Дефект / аномалия моделирования"@ru ;
+    ex:createdAt "2026-12-16T00:45:00+00:00"^^xsd:dateTime ;
+    ex:frameKind "situation" ;
+    ex:isAtypical true ;
+    ex:mapsToConcept sn:SimulationDefect ;
+    ex:modifiedBy "kb-architect" ;
+    rdfs:subClassOf ex:Situation .
+
+ex:SimulationRun a owl:Class ;
+    rdfs:label "Суточный прогон симуляции"@ru ;
+    ex:createdAt "2026-09-01T10:00:00+00:00"^^xsd:dateTime ;
+    ex:frameKind "prototype_object" ;
+    ex:mapsToConcept sn:ExperimentReport ;
+    ex:modifiedBy "kb-architect" ;
+    rdfs:subClassOf ex:Entity .
+

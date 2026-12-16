@@ -1,0 +1,245 @@
+@prefix ex:   <http://traffic-core.bmstu.ru/kb#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix sn:   <http://traffic-core.bmstu.ru/sn#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# =============================================================================
+# МИГРАЦИЯ 001: Серия экспериментов Казани на сетке Kontur H3 + 5 ворот
+# Источник данных: /var/tmp/scratch/kazan_osint/run_*.json (2026-12-14..15)
+# =============================================================================
+
+# --- Новые ленты спроса (DemandTape) на базе Kontur H3 + калибровки КСОДД ---
+
+ex:DemandTape_Kazan_H3_680k_OpenLoop a ex:DemandTape ;
+    rdfs:label "Лента спроса Казань H3 (680 000 поездок/сут, open-loop, калибровка КСОДД)"@ru ;
+    ex:demandScale "680k_H3_OpenLoop" ;
+    ex:tapeMode "open_loop_h3_kontur" ;
+    ex:tripsPerDay 680000 ;
+    ex:mapsToConcept sn:DemandTape ;
+    ex:createdAt "2026-12-15T12:00:00+00:00"^^xsd:dateTime ;
+    ex:modifiedBy "migration-001" .
+
+ex:DemandTape_Kazan_H3_2040k_OpenLoop a ex:DemandTape ;
+    rdfs:label "Лента спроса Казань H3 3x стресс-тест (2 040 000 поездок/сут, open-loop)"@ru ;
+    ex:demandScale "2040k_H3_OpenLoop" ;
+    ex:tapeMode "open_loop_h3_kontur_3x" ;
+    ex:tripsPerDay 2040000 ;
+    ex:mapsToConcept sn:DemandTape ;
+    ex:createdAt "2026-12-15T12:00:00+00:00"^^xsd:dateTime ;
+    ex:modifiedBy "migration-001" .
+
+ex:DemandTape_Kazan_H3_30k_ClosedLoop a ex:DemandTape ;
+    rdfs:label "Спрос Казань H3 (30 000 агентов, closed-loop 24ч)"@ru ;
+    ex:demandScale "30k_H3_ClosedLoop" ;
+    ex:tapeMode "closed_loop_h3_kontur" ;
+    ex:tripsPerDay 2041875 ;
+    ex:mapsToConcept sn:DemandTape ;
+    ex:createdAt "2026-12-14T13:30:00+00:00"^^xsd:dateTime ;
+    ex:modifiedBy "migration-001" .
+
+ex:DemandTape_Kazan_H3_70k_ClosedLoop a ex:DemandTape ;
+    rdfs:label "Спрос Казань H3 (70 000 агентов, closed-loop 24ч, после фикса маппинга)"@ru ;
+    ex:demandScale "70k_H3_ClosedLoop" ;
+    ex:tapeMode "closed_loop_h3_kontur" ;
+    ex:tripsPerDay 4152399 ;
+    ex:mapsToConcept sn:DemandTape ;
+    ex:createdAt "2026-12-14T18:30:00+00:00"^^xsd:dateTime ;
+    ex:modifiedBy "migration-001" .
+
+# --- Дефект привязки H3-ячеек к дорожному графу ---
+
+ex:BUG_20_H3ResidentialDeadEndMapping a ex:Defect ;
+    rdfs:label "BUG-20: Привязка H3-ячеек к дворовым (residential/service) и тупиковым рёбрам"@ru ;
+    ex:createdAt "2026-12-14T18:30:00+00:00"^^xsd:dateTime ;
+    ex:defectCause "В load_h3_zones (scenario_generator.hpp) рёбра выбирались без фильтрации по классу дороги и без отсечения изолированных компонент графа, что давало 18 985 отказов маршрутизации и дворовые пробки в Вахитовском районе." ;
+    ex:defectStatus "fixed_main_component_road_filter" ;
+    ex:mapsToConcept sn:SimulationDefect ;
+    ex:modifiedBy "migration-001" ;
+    ex:validityImpact "degrades_realism" .
+
+# --- Серия Open-Loop 680k/24h (реальный суточный спрос Казани по КСОДД) ---
+
+ex:Run_Kazan_H3_680k_B0 a ex:SimulationRun ;
+    rdfs:label "Казань H3 Open-Loop 680k/24ч (B0 статический t_free): 676 509 поездок"@ru ;
+    skos:hiddenLabel "run_680k_24h_B0_tfree" ;
+    ex:usesPolygon ex:KazanPolygon1x1 ;
+    ex:usesDemandTape ex:DemandTape_Kazan_H3_680k_OpenLoop ;
+    ex:usesPolicy ex:Policy_OnlineUE ;
+    ex:usesRouter ex:Router_CchElimTree ;
+    ex:activeAgentsPool 70000 ;
+    ex:finishedCount 676509 ;
+    ex:tttSec 921109419.0 ;
+    ex:odTti 2.51 ;
+    ex:sccRatio 0.0257 ;
+    ex:wardropGap 0.0 ;
+    ex:avgTps 124.5 ;
+    ex:teleports 0 ;
+    ex:routesFailed 0 ;
+    ex:timeAccountingErrorSec 0.002 ;
+    ex:ramHeadroomGb 8.0 ;
+    ex:experimentRole "kazan_h3_680k_baseline" ;
+    ex:routingMode "static_tfree_b0" ;
+    ex:createdAt "2026-12-15T14:00:00+00:00"^^xsd:dateTime ;
+    ex:modifiedBy "migration-001" .
+
+ex:Run_Kazan_H3_680k_B2 a ex:SimulationRun ;
+    rdfs:label "Казань H3 Open-Loop 680k/24ч (B2 Online UE, pigou=0): 678 560 поездок, TTT -61.6%"@ru ;
+    skos:hiddenLabel "run_680k_24h_B2_true_pigou0" ;
+    ex:usesPolygon ex:KazanPolygon1x1 ;
+    ex:usesDemandTape ex:DemandTape_Kazan_H3_680k_OpenLoop ;
+    ex:usesPolicy ex:Policy_OnlineUE ;
+    ex:usesRouter ex:Router_CchElimTree ;
+    ex:activeAgentsPool 70000 ;
+    ex:finishedCount 678560 ;
+    ex:tttSec 353966279.0 ;
+    ex:odTti 1.01 ;
+    ex:sccRatio 0.0 ;
+    ex:wardropGap 0.003 ;
+    ex:avgTps 52.3 ;
+    ex:teleports 0 ;
+    ex:routesFailed 0 ;
+    ex:timeAccountingErrorSec 0.001 ;
+    ex:ramHeadroomGb 8.0 ;
+    ex:experimentRole "kazan_h3_680k_ue" ;
+    ex:routingMode "online_ue_pigou0" ;
+    ex:createdAt "2026-12-15T15:00:00+00:00"^^xsd:dateTime ;
+    ex:modifiedBy "migration-001" .
+
+ex:Run_Kazan_H3_680k_SO a ex:SimulationRun ;
+    rdfs:label "Казань H3 Open-Loop 680k/24ч (S Online SO VDF=6, T=30s): 678 559 поездок"@ru ;
+    skos:hiddenLabel "run_680k_24h_vdf6_t30" ;
+    ex:usesPolygon ex:KazanPolygon1x1 ;
+    ex:usesDemandTape ex:DemandTape_Kazan_H3_680k_OpenLoop ;
+    ex:usesPolicy ex:Policy_HYP2 ;
+    ex:usesRouter ex:Router_CchElimTree ;
+    ex:activeAgentsPool 70000 ;
+    ex:finishedCount 678559 ;
+    ex:tttSec 362134470.0 ;
+    ex:odTti 1.02 ;
+    ex:sccRatio 0.0 ;
+    ex:wardropGap 0.025 ;
+    ex:avgTps 48.9 ;
+    ex:teleports 0 ;
+    ex:routesFailed 0 ;
+    ex:timeAccountingErrorSec 0.001 ;
+    ex:ramHeadroomGb 8.0 ;
+    ex:experimentRole "kazan_h3_680k_so" ;
+    ex:routingMode "online_so_vdf6_t30" ;
+    ex:createdAt "2026-12-15T16:00:00+00:00"^^xsd:dateTime ;
+    ex:modifiedBy "migration-001" .
+
+# --- Серия Open-Loop 2040k/24h (3x стресс-тест Казани на H3) ---
+
+ex:Run_Kazan_H3_2040k_B0 a ex:SimulationRun ;
+    rdfs:label "Казань H3 Open-Loop 2040k/24ч (B0 статический t_free): 1 032 095 поездок"@ru ;
+    skos:hiddenLabel "run_2040k_24h_B0_tfree" ;
+    ex:usesPolygon ex:KazanPolygon1x1 ;
+    ex:usesDemandTape ex:DemandTape_Kazan_H3_2040k_OpenLoop ;
+    ex:usesPolicy ex:Policy_OnlineUE ;
+    ex:usesRouter ex:Router_CchElimTree ;
+    ex:activeAgentsPool 70000 ;
+    ex:finishedCount 1032095 ;
+    ex:tttSec 4199490599.0 ;
+    ex:odTti 7.51 ;
+    ex:sccRatio 0.0617 ;
+    ex:wardropGap 0.0 ;
+    ex:avgTps 31.5 ;
+    ex:teleports 0 ;
+    ex:routesFailed 0 ;
+    ex:timeAccountingErrorSec 0.178 ;
+    ex:ramHeadroomGb 8.0 ;
+    ex:experimentRole "kazan_h3_2040k_baseline" ;
+    ex:routingMode "static_tfree_b0" ;
+    ex:createdAt "2026-12-15T17:00:00+00:00"^^xsd:dateTime ;
+    ex:modifiedBy "migration-001" .
+
+ex:Run_Kazan_H3_2040k_B2 a ex:SimulationRun ;
+    rdfs:label "Казань H3 Open-Loop 2040k/24ч (B2 Online UE, pigou=0): 1 598 330 поездок (+54.9%)"@ru ;
+    skos:hiddenLabel "run_2040k_24h_B2_true_pigou0" ;
+    ex:usesPolygon ex:KazanPolygon1x1 ;
+    ex:usesDemandTape ex:DemandTape_Kazan_H3_2040k_OpenLoop ;
+    ex:usesPolicy ex:Policy_OnlineUE ;
+    ex:usesRouter ex:Router_CchElimTree ;
+    ex:activeAgentsPool 70000 ;
+    ex:finishedCount 1598330 ;
+    ex:tttSec 3424064317.0 ;
+    ex:odTti 3.96 ;
+    ex:sccRatio 0.0347 ;
+    ex:wardropGap 0.541 ;
+    ex:avgTps 20.6 ;
+    ex:teleports 0 ;
+    ex:routesFailed 0 ;
+    ex:timeAccountingErrorSec 0.027 ;
+    ex:ramHeadroomGb 8.0 ;
+    ex:experimentRole "kazan_h3_2040k_ue" ;
+    ex:routingMode "online_ue_pigou0" ;
+    ex:createdAt "2026-12-15T18:00:00+00:00"^^xsd:dateTime ;
+    ex:modifiedBy "migration-001" .
+
+ex:Run_Kazan_H3_2040k_SO a ex:SimulationRun ;
+    rdfs:label "Казань H3 Open-Loop 2040k/24ч (S Online SO VDF=6): 1 616 735 поездок (+56.6% к B0)"@ru ;
+    skos:hiddenLabel "run_2040k_24h_S_vdf6_so" ;
+    ex:usesPolygon ex:KazanPolygon1x1 ;
+    ex:usesDemandTape ex:DemandTape_Kazan_H3_2040k_OpenLoop ;
+    ex:usesPolicy ex:Policy_HYP2 ;
+    ex:usesRouter ex:Router_CchElimTree ;
+    ex:activeAgentsPool 70000 ;
+    ex:finishedCount 1616735 ;
+    ex:tttSec 3452289087.0 ;
+    ex:odTti 3.95 ;
+    ex:sccRatio 0.0330 ;
+    ex:wardropGap 0.550 ;
+    ex:avgTps 16.1 ;
+    ex:teleports 0 ;
+    ex:routesFailed 0 ;
+    ex:timeAccountingErrorSec 0.095 ;
+    ex:ramHeadroomGb 8.0 ;
+    ex:experimentRole "kazan_h3_2040k_so" ;
+    ex:routingMode "online_so_vdf6" ;
+    ex:createdAt "2026-12-15T19:00:00+00:00"^^xsd:dateTime ;
+    ex:modifiedBy "migration-001" .
+
+# --- Серия Closed-Loop 30k / 70k (диагностика H3-маппинга) ---
+
+ex:Run_Kazan_H3_30k_ClosedLoop a ex:SimulationRun ;
+    rdfs:label "Казань H3 Closed-Loop 30k/24ч (до фикса маппинга): 2 041 875 поездок, 18 985 отказов"@ru ;
+    skos:hiddenLabel "run_h3_30k_24h" ;
+    ex:usesPolygon ex:KazanPolygon1x1 ;
+    ex:usesDemandTape ex:DemandTape_Kazan_H3_30k_ClosedLoop ;
+    ex:usesPolicy ex:Policy_TDALT ;
+    ex:usesRouter ex:Router_CchElimTree ;
+    ex:activeAgentsPool 30000 ;
+    ex:finishedCount 2041875 ;
+    ex:tttSec 850000000.0 ;
+    ex:odTti 1.85 ;
+    ex:avgTps 17.28 ;
+    ex:teleports 48485 ;
+    ex:routesFailed 18985 ;
+    ex:timeAccountingErrorSec 0.0 ;
+    ex:ramHeadroomGb 8.0 ;
+    ex:experimentRole "kazan_h3_closed_loop_diagnostic" ;
+    ex:routingMode "td_alt_closed_loop" ;
+    ex:createdAt "2026-12-14T13:30:00+00:00"^^xsd:dateTime ;
+    ex:modifiedBy "migration-001" .
+
+ex:Run_Kazan_H3_70k_ClosedLoop a ex:SimulationRun ;
+    rdfs:label "Казань H3 Closed-Loop 70k/24ч (после фикса маппинга): 4 152 399 поездок"@ru ;
+    skos:hiddenLabel "run_h3_70k_24h" ;
+    ex:usesPolygon ex:KazanPolygon1x1 ;
+    ex:usesDemandTape ex:DemandTape_Kazan_H3_70k_ClosedLoop ;
+    ex:usesPolicy ex:Policy_TDALT ;
+    ex:usesRouter ex:Router_CchElimTree ;
+    ex:activeAgentsPool 70000 ;
+    ex:finishedCount 4152399 ;
+    ex:tttSec 1750147391.0 ;
+    ex:odTti 2.15 ;
+    ex:avgTps 12.24 ;
+    ex:teleports 0 ;
+    ex:routesFailed 45367 ;
+    ex:timeAccountingErrorSec 0.0 ;
+    ex:ramHeadroomGb 8.0 ;
+    ex:experimentRole "kazan_h3_closed_loop_after_fix" ;
+    ex:routingMode "td_alt_closed_loop" ;
+    ex:createdAt "2026-12-14T18:45:00+00:00"^^xsd:dateTime ;
+    ex:modifiedBy "migration-001" .

@@ -1,0 +1,223 @@
+@prefix ex:   <http://traffic-core.bmstu.ru/kb#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+# =============================================================================
+# ФОРМЫ SHACL ДЛЯ ПРОВЕРКИ СЛОТОВ ФРЕЙМОВОЙ МОДЕЛИ Traffic Core
+# =============================================================================
+
+ex:SimulationRunShape a sh:NodeShape ;
+    sh:targetClass ex:SimulationRun ;
+    rdfs:label "Форма проверки суточного прогона симуляции"@ru ;
+    sh:property [
+        sh:path ex:usesPolygon ;
+        sh:class ex:RoadPolygon ;
+        sh:minCount 1 ;
+        sh:message "Прогон обязан ссылаться на транспортный полигон (RoadPolygon)."@ru
+    ] ;
+    sh:property [
+        sh:path ex:usesDemandTape ;
+        sh:class ex:DemandTape ;
+        sh:minCount 1 ;
+        sh:message "Прогон обязан ссылаться на ленту спроса (DemandTape)."@ru
+    ] ;
+    sh:property [
+        sh:path ex:usesPolicy ;
+        sh:class ex:RoutingPolicy ;
+        sh:minCount 1 ;
+        sh:message "Прогон обязан ссылаться на политику маршрутизации (RoutingPolicy)."@ru
+    ] ;
+    sh:property [
+        sh:path ex:usesRouter ;
+        sh:class ex:RouterModule ;
+        sh:minCount 1 ;
+        sh:message "Прогон обязан указывать модуль маршрутизации (RouterModule)."@ru
+    ] ;
+    sh:property [
+        sh:path ex:finishedCount ;
+        sh:datatype xsd:integer ;
+        sh:minInclusive 0 ;
+        sh:maxInclusive 10000000 ;
+        sh:minCount 1 ;
+        sh:message "Число завершённых поездок (finished_count) должно быть в диапазоне [0, 10 000 000]."@ru
+    ] ;
+    sh:property [
+        sh:path ex:tttSec ;
+        sh:datatype xsd:decimal ;
+        sh:minInclusive 0.0 ;
+        sh:minCount 1 ;
+        sh:message "Суммарное время в пути TTT должно быть неотрицательным числом."@ru
+    ] ;
+    sh:property [
+        sh:path ex:odTti ;
+        sh:datatype xsd:decimal ;
+        sh:minInclusive 1.0 ;
+        sh:maxInclusive 20.0 ;
+        sh:minCount 1 ;
+        sh:message "Индекс OD-TTI обязан лежать в диапазоне [1.0, 20.0]."@ru
+    ] ;
+    sh:property [
+        sh:path ex:sccRatio ;
+        sh:datatype xsd:decimal ;
+        sh:minInclusive 0.0 ;
+        sh:maxInclusive 1.0 ;
+        sh:message "Доля заторных циклов (scc) обязана быть в [0.0, 1.0]."@ru
+    ] ;
+    sh:property [
+        sh:path ex:spillbackRatio ;
+        sh:datatype xsd:decimal ;
+        sh:minInclusive 0.0 ;
+        sh:maxInclusive 1.0 ;
+        sh:message "Доля обратного подпора (spillback) обязана быть в [0.0, 1.0]."@ru
+    ] ;
+    sh:property [
+        sh:path ex:hitJamRate ;
+        sh:datatype xsd:decimal ;
+        sh:minInclusive 0.0 ;
+        sh:maxInclusive 1.0 ;
+        sh:message "Частота попадания в затор (hit_jam_rate) обязана быть в [0.0, 1.0]."@ru
+    ] ;
+    sh:property [
+        sh:path ex:wardropGap ;
+        sh:datatype xsd:decimal ;
+        sh:minInclusive 0.0 ;
+        sh:maxInclusive 1.0 ;
+        sh:message "Относительный разрыв Вардропа обязан быть в [0.0, 1.0]."@ru
+    ] ;
+    sh:property [
+        sh:path ex:avgTps ;
+        sh:datatype xsd:decimal ;
+        sh:minInclusive 0.1 ;
+        sh:maxInclusive 10000.0 ;
+        sh:message "Средняя скорость Avg TPS обязана быть в [0.1, 10000.0]."@ru
+    ] ;
+    sh:property [
+        sh:path ex:teleports ;
+        sh:datatype xsd:integer ;
+        sh:minInclusive 0 ;
+        sh:minCount 1 ;
+        sh:message "Число телепортов должно быть целым неотрицательным числом."@ru
+    ] ;
+    sh:property [
+        sh:path ex:routesFailed ;
+        sh:datatype xsd:integer ;
+        sh:minInclusive 0 ;
+        sh:minCount 1 ;
+        sh:message "Число отказов маршрутизации должно быть целым неотрицательным числом."@ru
+    ] ;
+    sh:property [
+        sh:path ex:timeAccountingErrorSec ;
+        sh:datatype xsd:decimal ;
+        sh:minInclusive 0.0 ;
+        sh:minCount 1 ;
+        sh:message "Ошибка учёта времени (time_accounting_error_sec) должна быть >= 0.0."@ru
+    ] ;
+    sh:property [
+        sh:path ex:ramHeadroomGb ;
+        sh:datatype xsd:decimal ;
+        sh:minInclusive 0.0 ;
+        sh:maxInclusive 512.0 ;
+        sh:message "Свободный запас RAM для ОС должен быть в [0.0, 512.0] ГБ."@ru
+    ] ;
+    sh:property [
+        sh:path ex:activeAgentsPool ;
+        sh:datatype xsd:integer ;
+        sh:minInclusive 1 ;
+        sh:maxInclusive 200000 ;
+        sh:message "Пул активных агентов не может превышать 200 000."@ru
+    ] .
+
+ex:RoutingPolicyShape a sh:NodeShape ;
+    sh:targetClass ex:RoutingPolicy ;
+    rdfs:label "Форма проверки политики маршрутизации"@ru ;
+    sh:property [
+        sh:path ex:policyCode ;
+        sh:datatype xsd:string ;
+        sh:minCount 1 ;
+        sh:message "Политика обязана иметь код (TD-ALT, online_UE, Super-3277_v5, HYP_MODE_2 и др.)."@ru
+    ] ;
+    sh:property [
+        sh:path ex:pigouMultiplier ;
+        sh:datatype xsd:decimal ;
+        sh:minInclusive 0.0 ;
+        sh:maxInclusive 5.0 ;
+        sh:minCount 1 ;
+        sh:message "Множитель налога Пигу (TRAFFIC_B3_PIGOU_MULT) должен быть в [0.0, 5.0]."@ru
+    ] .
+
+ex:RoadPolygonShape a sh:NodeShape ;
+    sh:targetClass ex:RoadPolygon ;
+    rdfs:label "Форма проверки транспортного полигона"@ru ;
+    sh:property [
+        sh:path ex:segmentCount ;
+        sh:datatype xsd:integer ;
+        sh:minInclusive 1 ;
+        sh:minCount 1 ;
+        sh:message "Полигон обязан содержать >= 1 направленного сегмента."@ru
+    ] ;
+    sh:property [
+        sh:path ex:transitionCount ;
+        sh:datatype xsd:integer ;
+        sh:minInclusive 1 ;
+        sh:minCount 1 ;
+        sh:message "Полигон обязан содержать >= 1 перехода."@ru
+    ] ;
+    sh:property [
+        sh:path ex:h3ZoneCount ;
+        sh:datatype xsd:integer ;
+        sh:minInclusive 1 ;
+        sh:maxInclusive 10000 ;
+        sh:message "Число H3-ячеек должно быть в [1, 10000]."@ru
+    ] .
+
+ex:DemandTapeShape a sh:NodeShape ;
+    sh:targetClass ex:DemandTape ;
+    rdfs:label "Форма проверки ленты спроса"@ru ;
+    sh:property [
+        sh:path ex:tripsPerDay ;
+        sh:datatype xsd:integer ;
+        sh:minInclusive 1000 ;
+        sh:maxInclusive 10000000 ;
+        sh:minCount 1 ;
+        sh:message "Число поездок в сутки должно быть в [1000, 10 000 000]."@ru
+    ] ;
+    sh:property [
+        sh:path ex:demandScale ;
+        sh:datatype xsd:string ;
+        sh:minCount 1 ;
+        sh:message "Лента спроса обязана указывать масштаб (например, 70k_RD3)."@ru
+    ] .
+
+ex:RouterModuleShape a sh:NodeShape ;
+    sh:targetClass ex:RouterModule ;
+    rdfs:label "Форма проверки модуля маршрутизации"@ru ;
+    sh:property [
+        sh:path ex:queryLatencyUs ;
+        sh:datatype xsd:decimal ;
+        sh:minInclusive 0.1 ;
+        sh:maxInclusive 10000.0 ;
+        sh:message "Время запроса маршрута должно быть в [0.1, 10000.0] мкс."@ru
+    ] .
+
+ex:DefectShape a sh:NodeShape ;
+    sh:targetClass ex:Defect ;
+    rdfs:label "Форма проверки дефекта моделирования"@ru ;
+    sh:property [
+        sh:path ex:defectCause ;
+        sh:datatype xsd:string ;
+        sh:minCount 1 ;
+        sh:message "Дефект обязан указывать причину (ex:defectCause)."@ru
+    ] ;
+    sh:property [
+        sh:path ex:validityImpact ;
+        sh:datatype xsd:string ;
+        sh:minCount 1 ;
+        sh:message "Дефект обязан указывать влияние на валидность (ex:validityImpact)."@ru
+    ] ;
+    sh:property [
+        sh:path ex:defectStatus ;
+        sh:datatype xsd:string ;
+        sh:minCount 1 ;
+        sh:message "Дефект обязан указывать статус (ex:defectStatus)."@ru
+    ] .

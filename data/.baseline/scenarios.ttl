@@ -1,0 +1,118 @@
+@prefix ex:   <http://traffic-core.bmstu.ru/kb#> .
+@prefix sn:   <http://traffic-core.bmstu.ru/sn#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# =============================================================================
+# ФРЕЙМ-СЦЕНАРИЙ: Проведение и аудит суточного эксперимента сравнения политик
+# на графе Казани (8 сцен, ветвления по правилам, нетипичная сцена)
+# =============================================================================
+
+ex:Scenario a rdfs:Class ;
+    rdfs:label "Фрейм-сценарий"@ru .
+
+ex:Scene a rdfs:Class ;
+    rdfs:subClassOf ex:Situation ;
+    rdfs:label "Сцена сценария (фрейм-ситуация)"@ru .
+
+ex:Scenario_KazanPolicyAudit a ex:Scenario ;
+    rdfs:label "Проведение и аудит суточного эксперимента сравнения политик на графе Казани"@ru ;
+    ex:mapsToConcept sn:PolicySuiteComparison ;
+    ex:firstScene ex:Scene_01_InitConfig ;
+    ex:createdAt "2026-09-20T10:00:00Z"^^xsd:dateTime ;
+    ex:modifiedBy "kb-architect" .
+
+ex:Scene_01_InitConfig a ex:Scene ;
+    rdfs:label "1. Инициализация полигона Казани и сценария 70 000 агентов (R-D-3)"@ru ;
+    ex:sceneOrder 1 ;
+    ex:isAtypical false ;
+    ex:precondition "Загружен граф 100% Казани (160 689 сегментов, 444 626 переходов, TRAFFIC_LANE_PHYSICS=1) и 670 H3-зон через load_h3_zones"@ru ;
+    ex:action "Выбрать прогон этапа R-D-3 (70 000 агентов, 24ч = 86 400 тиков, ~2.5 млн поездок/сут, политики online_UE, Super-3277 v5, HYP_MODE=2 или TD-ALT)"@ru ;
+    ex:result "Сформирована и проверена по SHACL конфигурация суточного прогона"@ru ;
+    ex:dialogSlot "usesPolicy" ;
+    ex:dialogPrompt "Выберите прогон этапа 70k (HYP_MODE_2 / Super-3277_v5 / online_UE / TD-ALT)"@ru ;
+    ex:nextScene ex:Scene_02_RunSim ;
+    ex:createdAt "2026-09-20T10:00:00Z"^^xsd:dateTime ;
+    ex:modifiedBy "kb-architect" .
+
+ex:Scene_02_RunSim a ex:Scene ;
+    rdfs:label "2. Суточный прогон в TrafficEngine"@ru ;
+    ex:sceneOrder 2 ;
+    ex:isAtypical false ;
+    ex:precondition "Конфигурация прогона валидна, пул активных агентов <= 70 000"@ru ;
+    ex:action "Выполнить суточную мезоскопическую симуляцию (PIBT StepStrictPriorityRoundV2, VolumeManager 32x112.5 с, Akcelik VDF=6)"@ru ;
+    ex:result "Получены метрики finished_count, TTT, OD-TTI, scc, spillback, hit_jam_rate, wardrop_relative_gap, Avg TPS и запас RAM"@ru ;
+    ex:nextScene ex:Scene_03_InvariantAudit ;
+    ex:createdAt "2026-09-20T10:00:00Z"^^xsd:dateTime ;
+    ex:modifiedBy "kb-architect" .
+
+ex:Scene_03_InvariantAudit a ex:Scene ;
+    rdfs:label "3. Аудит физических инвариантов"@ru ;
+    ex:sceneOrder 3 ;
+    ex:isAtypical false ;
+    ex:precondition "Суточный прогон завершён, доступны счётчики отказов и баланс времени"@ru ;
+    ex:action "Проверить соблюдение teleports = 0, Routes Failed = 0 и time_accounting_error_sec = 0.0"@ru ;
+    ex:result "Определён статус инвариантов (valid или violated)"@ru ;
+    ex:nextScene ex:Scene_04_CongestionAnalysis ;
+    ex:transition [ ex:byRule ex:R01 ; ex:toScene ex:Scene_07_InvariantViolation ] ,
+                  [ ex:byRule ex:R02 ; ex:toScene ex:Scene_07_InvariantViolation ] ,
+                  [ ex:byRule ex:R03 ; ex:toScene ex:Scene_07_InvariantViolation ] ,
+                  [ ex:byRule ex:R04 ; ex:toScene ex:Scene_04_CongestionAnalysis ] ;
+    ex:createdAt "2026-09-20T10:00:00Z"^^xsd:dateTime ;
+    ex:modifiedBy "kb-architect" .
+
+ex:Scene_04_CongestionAnalysis a ex:Scene ;
+    rdfs:label "4. Диагностика заторов и равновесия"@ru ;
+    ex:sceneOrder 4 ;
+    ex:isAtypical false ;
+    ex:precondition "Физические инварианты подтверждены (invariantStatus = valid)"@ru ;
+    ex:action "Проанализировать scc, spillback, hit_jam_rate, OD-TTI и wardrop_relative_gap"@ru ;
+    ex:result "Определён уровень заторов (low/moderate/critical) и режим равновесия (UE/SO)"@ru ;
+    ex:nextScene ex:Scene_05a_MCFBenchmark ;
+    ex:transition [ ex:byRule ex:R08 ; ex:toScene ex:Scene_05b_PigouTuning ] ,
+                  [ ex:byRule ex:R13 ; ex:toScene ex:Scene_05a_MCFBenchmark ] ;
+    ex:createdAt "2026-09-20T10:00:00Z"^^xsd:dateTime ;
+    ex:modifiedBy "kb-architect" .
+
+ex:Scene_05a_MCFBenchmark a ex:Scene ;
+    rdfs:label "5а. Сопоставление с потолком 24h Lagrangian MCF (2 588 351 поездок/сут)"@ru ;
+    ex:sceneOrder 5 ;
+    ex:isAtypical false ;
+    ex:precondition "Критическая перегрузка отсутствует, прогон допущен к бенчмаркингу этапа 70k"@ru ;
+    ex:action "Оценить долю достижения теоретической верхней границы C_max^SO = 2 588 351 поездок/сут (вилка [681 522, 2 588 351]) через процедуру compute_mcf_gap"@ru ;
+    ex:result "Рассчитан процент достижения потолка 24h Lagrangian MCF и сформирован вердикт"@ru ;
+    ex:nextScene ex:Scene_06_PublishReport ;
+    ex:createdAt "2026-09-20T10:00:00Z"^^xsd:dateTime ;
+    ex:modifiedBy "kb-architect" .
+
+ex:Scene_05b_PigouTuning a ex:Scene ;
+    rdfs:label "5б. Настройка политики и налога Пигу"@ru ;
+    ex:sceneOrder 5 ;
+    ex:isAtypical false ;
+    ex:precondition "Зафиксирован критический уровень заторов и обратного подпора (spillback)"@ru ;
+    ex:action "Сформировать рекомендацию по переходу на политику S (TRAFFIC_B3_PIGOU_MULT=1) и повторному запуску PolicySuiteRunner"@ru ;
+    ex:result "Выдана корректирующая рекомендация исследователю транспортных потоков"@ru ;
+    ex:nextScene ex:Scene_06_PublishReport ;
+    ex:createdAt "2026-09-20T10:00:00Z"^^xsd:dateTime ;
+    ex:modifiedBy "kb-architect" .
+
+ex:Scene_06_PublishReport a ex:Scene ;
+    rdfs:label "6. Формирование итогового отчёта и вердикта"@ru ;
+    ex:sceneOrder 6 ;
+    ex:isAtypical false ;
+    ex:precondition "Анализ метрик и бенчмаркинг завершены"@ru ;
+    ex:action "Зафиксировать итоговый вердикт аудита, сохранить отчёт в DataProcessor и передать телеметрию в QtClient через Gateway"@ru ;
+    ex:result "Отчёт суточного эксперимента утверждён и опубликован"@ru ;
+    ex:createdAt "2026-09-20T10:00:00Z"^^xsd:dateTime ;
+    ex:modifiedBy "kb-architect" .
+
+ex:Scene_07_InvariantViolation a ex:Scene ;
+    rdfs:label "7. Нетипичная сцена: нарушение физических инвариантов"@ru ;
+    ex:sceneOrder 7 ;
+    ex:isAtypical true ;
+    ex:precondition "Обнаружено нарушение teleports > 0, Routes Failed > 0 или time_accounting_error_sec > 0.0"@ru ;
+    ex:action "Заблокировать публикацию отчёта, присвоить вердикт rejected и передать дамп инженеру моделирования"@ru ;
+    ex:result "Прогон отклонён, запущена диагностика TrafficEngine и StrictCapDetector"@ru ;
+    ex:createdAt "2026-09-20T10:00:00Z"^^xsd:dateTime ;
+    ex:modifiedBy "kb-architect" .
