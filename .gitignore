@@ -1,0 +1,14 @@
+# Виртуальное окружение и кэши Python
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Материалы курса и служебные снимки
+materials/
+.kb_baseline/
+*.egg-info/
+.DS_Store

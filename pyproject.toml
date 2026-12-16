@@ -1,0 +1,25 @@
+[project]
+name = "traffic-core-kb"
+version = "2.0.0"
+description = "Система представления знаний для мезоскопической мультиагентной системы моделирования городского трафика Traffic Core (Navigation MAS)"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "rdflib>=7.0.0",
+    "owlrl>=6.0.2",
+    "pyshacl>=0.25.0",
+    "fastapi>=0.115.0",
+    "uvicorn>=0.30.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0.0",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+pythonpath = ["project/src"]
+testpaths = ["project/tests"]
