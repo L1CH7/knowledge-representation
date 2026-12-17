@@ -287,12 +287,30 @@ function closeModal() {
   document.getElementById('modal-backdrop').classList.remove('open');
 }
 
+const REPORT_HISTORY = [];
+
 function renderReport(report) {
   const body = document.getElementById('changes-drawer-body');
+  const drawer = document.getElementById('changes-drawer');
   if (!report) {
+    REPORT_HISTORY.length = 0;
     body.innerHTML = `<div class="muted-empty">Выполните любое изменение БЗ или запуск вывода — здесь появятся diff триплетов, статус SHACL, ризонер owlrl, демоны и журнал аудита.</div>`;
     return;
   }
+
+  // Автоматически раскрываем панель «Что изменилось» при получении нового отчёта
+  if (drawer) drawer.classList.remove('hidden');
+
+  const ts = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  REPORT_HISTORY.unshift({
+    ts,
+    ok: Boolean(report.ok),
+    action: report.action || 'Операция',
+    message: report.message || '',
+    added: (report.added_triples || []).length,
+    removed: (report.removed_triples || []).length,
+  });
+  if (REPORT_HISTORY.length > 12) REPORT_HISTORY.pop();
 
   const statusBadge = report.ok
     ? `<span class="badge badge-green">Успешно</span>`
@@ -366,6 +384,15 @@ function renderReport(report) {
     `;
   }
 
+  if (REPORT_HISTORY.length > 1) {
+    html += `
+      <div>
+        <div style="font-size:11.5px;font-weight:700;margin-bottom:4px;">История операций (${REPORT_HISTORY.length})</div>
+        <div class="diff-box">${REPORT_HISTORY.map(h => `${esc(h.ts)} [${h.ok ? '✓' : '✕'}] ${esc(h.action)} (+${h.added}/−${h.removed})`).join('\n')}</div>
+      </div>
+    `;
+  }
+
   body.innerHTML = html;
 
   const btnSf = document.getElementById('btn-suggest-frame');
@@ -417,9 +444,8 @@ function toggleFullscreen(wrapperId, cyInstance) {
 async function loadSNMeta() {
   STATE.snMeta = await apiFetch('/api/sn/meta');
   const chips = document.getElementById('sn-group-chips');
-  const legend = document.getElementById('sn-legend');
   chips.innerHTML = '';
-  legend.innerHTML = '';
+  STATE.snSelectedGroups.clear();
 
   STATE.snMeta.groups.forEach((g, idx) => {
     const color = getGroupColor(g.qname, idx);
@@ -427,6 +453,7 @@ async function loadSNMeta() {
 
     const chip = document.createElement('button');
     chip.className = 'chip active';
+    chip.dataset.group = g.qname;
     chip.innerHTML = `<span class="legend-dot" style="background:${color}"></span>${esc(g.label)}`;
     chip.onclick = () => {
       if (STATE.snSelectedGroups.has(g.qname)) {
@@ -440,10 +467,6 @@ async function loadSNMeta() {
     };
     STATE.snSelectedGroups.add(g.qname);
     chips.appendChild(chip);
-
-    const leg = document.createElement('span');
-    leg.innerHTML = `<span class="legend-dot" style="background:${color}"></span>${esc(g.label)}`;
-    legend.appendChild(leg);
   });
 
   const startSel = document.getElementById('sn-path-start');
@@ -453,6 +476,18 @@ async function loadSNMeta() {
   endSel.innerHTML = opts;
   if (STATE.snMeta.concepts.length > 1) endSel.selectedIndex = 1;
   enhanceAllSelects(document.getElementById('screen-sn'));
+
+  function syncPathBtnState() {
+    const btn = document.getElementById('btn-sn-find-path');
+    if (!btn) return;
+    const s = startSel.value;
+    const e = endSel.value;
+    btn.disabled = !s || !e || s === e;
+    btn.title = s === e ? 'Выберите два разных понятия' : '';
+  }
+  startSel.onchange = syncPathBtnState;
+  endSel.onchange = syncPathBtnState;
+  syncPathBtnState();
 }
 
 async function refreshSNGraph() {
@@ -593,9 +628,15 @@ async function loadConceptCard(conceptId) {
   const card = await apiFetch(`/api/sn/concept/${encodeURIComponent(conceptId)}`);
   const box = document.getElementById('sn-tab-card');
 
-  const ownRels = (card.outgoing || []).map(r => `<tr><td>${esc(r.relation_label || r.relation)}</td><td><a href="#" class="sn-link" data-id="${esc(r.target)}">${esc(r.target_label || r.target)}</a></td></tr>`).join('');
-  const inhRels = (card.inherited_outgoing || []).map(r => `<tr><td>${esc(r.relation_label || r.relation)}</td><td>${esc(r.target_label || r.target)} <span class="badge badge-slate">от ${esc(r.from_ancestor_label || r.from_ancestor)}</span></td></tr>`).join('');
-  const frames = (card.mapped_frames || []).map(f => `<button class="btn btn-sm btn-primary jump-frame" data-id="${esc(f.qname || f)}">${esc(f.label || f.qname || f)}</button>`).join(' ');
+  const outList = card.outgoing_relations || card.outgoing || [];
+  const inList = card.incoming_relations || card.incoming || [];
+  const inhProps = card.inherited_properties || card.inherited_outgoing || [];
+  const framesList = card.linked_frames || card.mapped_frames || [];
+
+  const ownRels = outList.map(r => `<tr><td>${esc(r.relation_label || r.relation)}</td><td><a href="#" class="sn-link" data-id="${esc(r.target)}">${esc(r.target_label || r.target)}</a></td></tr>`).join('');
+  const inRels = inList.map(r => `<tr><td><a href="#" class="sn-link" data-id="${esc(r.source)}">${esc(r.source_label || r.source)}</a></td><td>${esc(r.relation_label || r.relation)}</td></tr>`).join('');
+  const inhRows = inhProps.map(r => `<tr><td>${esc(r.property || r.relation_label || r.relation || '')}</td><td><span class="badge badge-slate">от ${esc(r.from_label || r.from_ancestor_label || r.from_ancestor || '')}</span></td></tr>`).join('');
+  const frames = framesList.map(f => `<button class="btn btn-sm btn-primary jump-frame" data-id="${esc(f.qname || f)}">${esc(f.label || f.qname || f)}</button>`).join(' ');
 
   box.innerHTML = `
     <div style="display:flex;flex-direction:column;gap:10px;">
@@ -606,13 +647,17 @@ async function loadConceptCard(conceptId) {
       ${card.comment ? `<div style="font-size:12px;color:var(--text-muted);">${esc(card.comment)}</div>` : ''}
       ${frames ? `<div><div style="font-size:11.5px;font-weight:700;margin-bottom:4px;">Связанные фреймы:</div><div class="toolbar">${frames}</div></div>` : ''}
       <div>
-        <div style="font-size:11.5px;font-weight:700;margin-bottom:4px;">Собственные связи (${(card.outgoing || []).length})</div>
+        <div style="font-size:11.5px;font-weight:700;margin-bottom:4px;">Исходящие связи (${outList.length})</div>
         ${ownRels ? `<div class="table-wrap"><table><thead><tr><th>Отношение</th><th>Цель</th></tr></thead><tbody>${ownRels}</tbody></table></div>` : `<div class="muted-empty">Нет исходящих связей</div>`}
       </div>
-      ${inhRels ? `
       <div>
-        <div style="font-size:11.5px;font-weight:700;margin-bottom:4px;">Унаследовано по isA (${(card.inherited_outgoing || []).length})</div>
-        <div class="table-wrap"><table><thead><tr><th>Отношение</th><th>Цель / источник</th></tr></thead><tbody>${inhRels}</tbody></table></div>
+        <div style="font-size:11.5px;font-weight:700;margin-bottom:4px;">Входящие связи (${inList.length})</div>
+        ${inRels ? `<div class="table-wrap"><table><thead><tr><th>Источник</th><th>Отношение</th></tr></thead><tbody>${inRels}</tbody></table></div>` : `<div class="muted-empty">Нет входящих связей</div>`}
+      </div>
+      ${inhRows ? `
+      <div>
+        <div style="font-size:11.5px;font-weight:700;margin-bottom:4px;">Унаследовано по isA (${inhProps.length})</div>
+        <div class="table-wrap"><table><thead><tr><th>Свойство</th><th>Источник</th></tr></thead><tbody>${inhRows}</tbody></table></div>
       </div>` : ''}
     </div>
   `;
@@ -901,6 +946,13 @@ async function refreshFramesGraph() {
   STATE.framesCy.on('tap', 'node[isCluster!="yes"]', evt => loadFrameCard(evt.target.id()));
 }
 
+const INHERITANCE_META = {
+  O: { label: 'Override (собств.)', title: 'O — Override: собственное значение слота, переопределяющее прототип' },
+  S: { label: 'Same (по умолч.)', title: 'S — Same: значение наследуется без изменения от прототипа' },
+  U: { label: 'Unique (уник.)', title: 'U — Unique: уникальное значение, задаётся индивидуально для экземпляра' },
+  R: { label: 'Range (диапазон)', title: 'R — Range: значение ограничено допустимым диапазоном / типом' },
+};
+
 async function loadFrameCard(frameId) {
   STATE.framesSelectedId = frameId;
   renderFramesLists();
@@ -910,7 +962,9 @@ async function loadFrameCard(frameId) {
   const box = document.getElementById('frame-tab-card');
 
   const slotsRows = (card.slots || []).map(s => {
-    const inhBadge = `<span class="badge badge-indigo">${esc(s.inheritance_pointer || s.pointer || 'O')}</span>`;
+    const ptrCode = String(s.inheritance_pointer || s.pointer || 'O').toUpperCase();
+    const ptrInfo = INHERITANCE_META[ptrCode] || { label: ptrCode, title: ptrCode };
+    const inhBadge = `<span class="badge badge-indigo" title="${esc(ptrInfo.title)}">${esc(ptrInfo.label)}</span>`;
     const srcBadge = s.source_type === 'inherited'
       ? `<span class="badge badge-slate">унасл.</span>`
       : (s.source_type === 'computed' ? `<span class="badge badge-teal">IF-NEEDED</span>` : `<span class="badge badge-blue">собств.</span>`);
@@ -1055,19 +1109,43 @@ function renderScenarioGraph() {
   const elements = [];
   (STATE.scSchema.scenes || []).forEach(sc => {
     let color = '#64748b';
-    if (sc.is_atypical) color = '#d97706';
-    if (visited.has(sc.qname)) color = '#059669';
-    if (current === sc.qname) color = '#2563eb';
-    const rawLabel = String(sc.label || '').trim();
-    const label = /^\d+\./.test(rawLabel) ? rawLabel : `${sc.order}. ${rawLabel}`;
+    let bg = '#ffffff';
+    let stateClass = 'pending';
+    if (sc.is_atypical) {
+      color = '#d97706';
+      bg = '#fffbeb';
+      stateClass = 'atypical';
+    }
+    if (visited.has(sc.qname)) {
+      color = '#059669';
+      bg = '#ecfdf5';
+      stateClass = 'visited';
+    }
+    if (current === sc.qname) {
+      color = '#2563eb';
+      bg = '#eff6ff';
+      stateClass = 'current';
+    }
+    const rawLabel = String(sc.label || '').replace(/^\d+\.\s*/, '').trim();
+    const label = `${sc.order}. ${rawLabel}`;
     elements.push({
-      data: { id: sc.qname, label, color },
+      data: { id: sc.qname, label, color, bg },
+      classes: stateClass,
     });
+    const isTaken = (fromId, toId) => visited.has(fromId) && (visited.has(toId) || current === toId);
     if (sc.next_scene) {
-      elements.push({ data: { id: `n_${sc.qname}_${sc.next_scene}`, source: sc.qname, target: sc.next_scene, label: 'next' } });
+      const taken = isTaken(sc.qname, sc.next_scene);
+      elements.push({
+        data: { id: `n_${sc.qname}_${sc.next_scene}`, source: sc.qname, target: sc.next_scene, label: 'next' },
+        classes: sess ? (taken ? 'edge-taken' : 'edge-untaken') : '',
+      });
     }
     (sc.transitions || []).forEach((tr, idx) => {
-      elements.push({ data: { id: `t_${sc.qname}_${idx}`, source: sc.qname, target: tr.to_scene, label: tr.rule_id } });
+      const taken = isTaken(sc.qname, tr.to_scene);
+      elements.push({
+        data: { id: `t_${sc.qname}_${idx}`, source: sc.qname, target: tr.to_scene, label: tr.rule_id },
+        classes: sess ? (taken ? 'edge-taken' : 'edge-untaken') : '',
+      });
     });
   });
 
@@ -1079,7 +1157,7 @@ function renderScenarioGraph() {
       {
         selector: 'node',
         style: {
-          'background-color': '#ffffff',
+          'background-color': 'data(bg)',
           'border-color': 'data(color)',
           'border-width': 2.5,
           'shape': 'round-rectangle',
@@ -1114,6 +1192,23 @@ function renderScenarioGraph() {
           'text-outline-opacity': 1,
         },
       },
+      {
+        selector: 'edge.edge-taken',
+        style: {
+          'line-color': '#059669',
+          'target-arrow-color': '#059669',
+          'width': 3,
+        },
+      },
+      {
+        selector: 'edge.edge-untaken',
+        style: {
+          'line-style': 'dashed',
+          'line-color': '#cbd5e1',
+          'target-arrow-color': '#cbd5e1',
+          'opacity': 0.7,
+        },
+      },
     ],
     layout: { name: 'breadthfirst', directed: true, padding: 40, spacingFactor: 1.6 },
   });
@@ -1124,6 +1219,14 @@ function renderScenarioState() {
   const stateBox = document.getElementById('sc-state-box');
   const logBox = document.getElementById('sc-log-box');
   const dlgBox = document.getElementById('sc-dialog-box');
+
+  const btnStep = document.getElementById('btn-sc-step');
+  const btnRunAll = document.getElementById('btn-sc-run-all');
+  const btnReset = document.getElementById('btn-sc-reset');
+  const canStep = Boolean(sess && !sess.finished);
+  if (btnStep) btnStep.disabled = !canStep;
+  if (btnRunAll) btnRunAll.disabled = !canStep;
+  if (btnReset) btnReset.disabled = !sess;
 
   if (!sess) {
     stateBox.innerHTML = `<div class="muted-empty">Выберите сценарий и прогон, затем нажмите «Запустить».</div>`;
@@ -1156,7 +1259,7 @@ function renderScenarioState() {
         <table>
           <thead><tr><th>#</th><th>Сцена</th><th>Действие / переход</th></tr></thead>
           <tbody>
-            ${steps.map((st, i) => `<tr><td>${i + 1}</td><td>${esc(st.scene_label || st.scene)}</td><td>${esc(st.action || '')}${st.rule ? ` <span class="badge badge-indigo">${esc(st.rule)}</span>` : ''}</td></tr>`).join('')}
+            ${steps.map((st, i) => `<tr><td>${i + 1}</td><td>${esc(String(st.scene_label || st.scene || '').replace(/^\d+\.\s*/, ''))}</td><td>${esc(st.action || '')}${st.rule ? ` <span class="badge badge-indigo">${esc(st.rule)}</span>` : ''}</td></tr>`).join('')}
           </tbody>
         </table>
       </div>
@@ -1169,12 +1272,55 @@ function renderScenarioState() {
 /* ================================================================ */
 /* ЭКРАН 4: ПРАВИЛА И ВЫВОД                                         */
 /* ================================================================ */
+let selectedRuleId = null;
+
+function renderRuleCard(rule) {
+  selectedRuleId = rule.id;
+  document.querySelectorAll('#rules-list .instance-card').forEach(el => {
+    el.classList.toggle('active', el.dataset.ruleId === rule.id);
+  });
+  setSubtab('rules-subtabs', 'rules-card', ['rules-tab-card', 'rules-tab-trace', 'rules-tab-backward', 'rules-tab-explain']);
+  const box = document.getElementById('rules-card-box');
+  box.className = '';
+  box.innerHTML = `
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+        <div>
+          <div style="font-size:14px;font-weight:700;">${esc(rule.id)} — ${esc(rule.title)}</div>
+          <div class="badge-row" style="margin-top:4px;">
+            <span class="badge badge-indigo">приоритет ${esc(rule.priority)}</span>
+            ${rule.scope ? `<span class="badge badge-slate">Q (scope): ${esc(rule.scope)}</span>` : ''}
+            ${rule.source ? `<span class="badge badge-teal">источник: ${esc(rule.source)}</span>` : ''}
+          </div>
+        </div>
+        <button class="btn btn-sm btn-primary" id="btn-edit-selected-rule">Редактировать</button>
+      </div>
+      <div>
+        <div style="font-size:11.5px;font-weight:700;margin-bottom:3px;">P (предусловие):</div>
+        <div class="diff-box">${esc(rule.precondition || '—')}</div>
+      </div>
+      <div>
+        <div style="font-size:11.5px;font-weight:700;margin-bottom:3px;">A → B (ядро SPARQL Update):</div>
+        <div class="diff-box">${esc(rule.core || '—')}</div>
+      </div>
+      <div>
+        <div style="font-size:11.5px;font-weight:700;margin-bottom:3px;">N (постусловие / действие):</div>
+        <div class="diff-box">${esc(rule.post_action || '—')}</div>
+      </div>
+    </div>
+  `;
+  const btnEdit = document.getElementById('btn-edit-selected-rule');
+  if (btnEdit) {
+    btnEdit.onclick = () => openRuleModal(rule);
+  }
+}
+
 async function loadRulesScreen() {
   STATE.rulesData = await apiFetch('/api/rules/list');
   document.getElementById('rules-count').textContent = STATE.rulesData.rules.length;
   const list = document.getElementById('rules-list');
   list.innerHTML = STATE.rulesData.rules.map(r => `
-    <div class="instance-card tone-other">
+    <div class="instance-card tone-other ${selectedRuleId === r.id ? 'active' : ''}" data-rule-id="${esc(r.id)}">
       <div class="instance-card-top">
         <div class="instance-title">${esc(r.id)} — ${esc(r.title)}</div>
         <span class="badge badge-indigo">приоритет ${esc(r.priority)}</span>
@@ -1186,6 +1332,13 @@ async function loadRulesScreen() {
       </div>
     </div>
   `).join('');
+
+  list.querySelectorAll('.instance-card').forEach(card => {
+    card.onclick = () => {
+      const rule = STATE.rulesData.rules.find(r => r.id === card.dataset.ruleId);
+      if (rule) renderRuleCard(rule);
+    };
+  });
 
   renderRulesTrace(STATE.rulesData.last_trace, STATE.rulesData.last_conflicts);
 }
@@ -1315,9 +1468,10 @@ async function init() {
       renderReport(rep);
       await loadSNMeta();
       await refreshSNGraph();
-      framesLoaded = false;
+      await loadFramesMeta();
+      if (STATE.framesCy) await refreshFramesGraph();
+      framesLoaded = true;
       scenariosLoaded = false;
-      if (STATE.screen === 'frames') await loadFramesScreen(true);
       if (STATE.screen === 'scenarios') await loadScenariosScreen(true);
       if (STATE.screen === 'rules') await loadRulesScreen();
       toast(rep.message || 'Ручные правки сброшены', 'success');
@@ -1357,15 +1511,45 @@ async function init() {
     document.querySelectorAll('#sn-group-chips .chip').forEach(ch => ch.classList.add('active'));
     refreshSNGraph();
   };
+  document.getElementById('sn-groups-all').onclick = () => {
+    STATE.snSelectedGroups.clear();
+    STATE.snMeta.groups.forEach(g => STATE.snSelectedGroups.add(g.qname));
+    document.querySelectorAll('#sn-group-chips .chip').forEach(ch => ch.classList.add('active'));
+    refreshSNGraph();
+  };
+  document.getElementById('sn-groups-none').onclick = () => {
+    STATE.snSelectedGroups.clear();
+    document.querySelectorAll('#sn-group-chips .chip').forEach(ch => ch.classList.remove('active'));
+    refreshSNGraph();
+  };
   document.getElementById('sn-zoom-in').onclick = () => STATE.snCy && STATE.snCy.zoom(STATE.snCy.zoom() * 1.25);
   document.getElementById('sn-zoom-out').onclick = () => STATE.snCy && STATE.snCy.zoom(STATE.snCy.zoom() * 0.8);
   document.getElementById('sn-fit').onclick = () => STATE.snCy && STATE.snCy.fit(undefined, 36);
   document.getElementById('sn-relayout').onclick = refreshSNGraph;
   document.getElementById('sn-fullscreen').onclick = () => toggleFullscreen('sn-graph-wrapper', STATE.snCy);
 
+  async function runSNValidate() {
+    setSubtab('sn-subtabs', 'sn-val', ['sn-tab-card', 'sn-tab-path', 'sn-tab-sparql', 'sn-tab-val']);
+    try {
+      const res = await apiFetch('/api/sn/validate');
+      document.getElementById('sn-val-result').innerHTML = `
+        <div class="badge ${res.valid ? 'badge-green' : 'badge-red'}" style="margin-bottom:8px;">${res.valid ? '✓ Сеть валидна' : '✕ Найдены проблемы'}</div>
+        <div class="diff-box">${esc(JSON.stringify(res, null, 2))}</div>
+      `;
+    } catch (err) { toast(err.message, 'error'); }
+  }
+
   document.querySelectorAll('#sn-subtabs .subtab').forEach(btn => {
-    btn.onclick = () => setSubtab('sn-subtabs', btn.dataset.subtab, ['sn-tab-card', 'sn-tab-path', 'sn-tab-sparql', 'sn-tab-val']);
+    btn.onclick = () => {
+      setSubtab('sn-subtabs', btn.dataset.subtab, ['sn-tab-card', 'sn-tab-path', 'sn-tab-sparql', 'sn-tab-val']);
+      if (btn.dataset.subtab === 'sn-val') runSNValidate();
+    };
   });
+
+  const btnSnVal = document.getElementById('btn-sn-validate');
+  if (btnSnVal) btnSnVal.onclick = runSNValidate;
+  const btnValTab = document.getElementById('btn-sn-validate-tab');
+  if (btnValTab) btnValTab.onclick = runSNValidate;
 
   document.getElementById('btn-sn-find-path').onclick = async () => {
     try {
@@ -1428,75 +1612,188 @@ async function init() {
     } catch (err) { toast(err.message, 'error'); }
   };
 
-  document.getElementById('btn-sn-validate').onclick = async () => {
-    setSubtab('sn-subtabs', 'sn-val', ['sn-tab-card', 'sn-tab-path', 'sn-tab-sparql', 'sn-tab-val']);
-    try {
-      const res = await apiFetch('/api/sn/validate');
-      document.getElementById('sn-val-result').innerHTML = `
-        <div class="badge ${res.valid ? 'badge-green' : 'badge-red'}" style="margin-bottom:8px;">${res.valid ? 'Сеть валидна' : 'Найдены проблемы'}</div>
-        <div class="diff-box">${esc(JSON.stringify(res, null, 2))}</div>
-      `;
-    } catch (err) { toast(err.message, 'error'); }
-  };
-
   document.getElementById('btn-sn-add-concept').onclick = () => {
     const grpOpts = STATE.snMeta.groups.map(g => `<option value="${esc(g.qname)}">${esc(g.label)}</option>`).join('');
     openModal('Добавить понятие в семантическую сеть', `
+      <div id="mc-error" style="display:none;padding:8px 10px;margin-bottom:8px;background:var(--danger-soft);border:1px solid #fecaca;border-radius:6px;color:#b91c1c;font-size:12px;"></div>
       <div class="field" style="margin-bottom:8px;"><label>ID понятия (например sn:AdaptiveToll)</label><input type="text" id="mc-id" value="sn:NewConcept" /></div>
       <div class="field" style="margin-bottom:8px;"><label>Название</label><input type="text" id="mc-label" placeholder="Например, Адаптивный налог Пигу" /></div>
       <div class="field" style="margin-bottom:8px;"><label>Группа</label><select id="mc-group">${grpOpts}</select></div>
+      <div class="field" style="margin-bottom:8px;"><label>Родительское понятие (связь является / isA, той же группы)</label><select id="mc-parent"></select></div>
       <div class="field" style="margin-bottom:10px;"><label>Комментарий</label><textarea id="mc-comment"></textarea></div>
       <div class="toolbar" style="justify-content:flex-end;">
         <button class="btn" onclick="closeModal()">Отмена</button>
         <button class="btn btn-primary" id="mc-save">Добавить</button>
       </div>
     `);
+    const grpSel = document.getElementById('mc-group');
+    const parSel = document.getElementById('mc-parent');
+    const lblInput = document.getElementById('mc-label');
+    const idInput = document.getElementById('mc-id');
+    const saveBtn = document.getElementById('mc-save');
+    function syncConceptSaveBtn() {
+      const ok = Boolean(lblInput.value.trim() && idInput.value.trim());
+      saveBtn.disabled = !ok;
+      saveBtn.title = ok ? '' : 'Заполните ID и название понятия';
+    }
+    lblInput.oninput = syncConceptSaveBtn;
+    idInput.oninput = syncConceptSaveBtn;
+    syncConceptSaveBtn();
+    function updateParentOptions() {
+      const g = grpSel.value;
+      const sameGroup = STATE.snMeta.concepts.filter(c => c.group_qname === g);
+      parSel.innerHTML = `<option value="">— Без родителя —</option>` +
+        sameGroup.map(c => `<option value="${esc(c.qname)}">${esc(c.label)} (${esc(c.qname)})</option>`).join('');
+      if (parSel._cbRefresh) parSel._cbRefresh();
+    }
+    grpSel.onchange = updateParentOptions;
+    updateParentOptions();
+
     document.getElementById('mc-save').onclick = async () => {
+      const errBox = document.getElementById('mc-error');
+      errBox.style.display = 'none';
       try {
+        const parentId = parSel.value;
+        const relations = parentId ? [['sn:isA', parentId]] : [];
         const rep = await apiFetch('/api/sn/concept', {
           method: 'POST',
           body: JSON.stringify({
             concept_id: document.getElementById('mc-id').value.trim(),
             label: document.getElementById('mc-label').value.trim(),
-            group_id: document.getElementById('mc-group').value,
+            group_id: grpSel.value,
             comment: document.getElementById('mc-comment').value.trim(),
+            relations,
           }),
         });
         renderReport(rep);
-        closeModal();
-        if (rep.ok) { toast('Понятие добавлено', 'success'); await loadSNMeta(); await refreshSNGraph(); }
-        else toast(rep.message, 'error');
-      } catch (err) { toast(err.message, 'error'); }
+        if (rep.ok) {
+          closeModal();
+          toast('Понятие добавлено', 'success');
+          await loadSNMeta();
+          await refreshSNGraph();
+        } else {
+          errBox.textContent = rep.message || 'Операция отклонена';
+          errBox.style.display = 'block';
+        }
+      } catch (err) {
+        errBox.textContent = err.message;
+        errBox.style.display = 'block';
+      }
     };
   };
 
   document.getElementById('btn-sn-add-relation').onclick = () => {
-    const cOpts = STATE.snMeta.concepts.map(c => `<option value="${esc(c.qname)}">${esc(c.label)}</option>`).join('');
-    const rOpts = STATE.snMeta.relations.map(r => `<option value="${esc(r.qname)}">${esc(r.label)} (${esc(r.qname)})</option>`).join('');
+    const grpLabelByQn = {};
+    STATE.snMeta.groups.forEach(g => { grpLabelByQn[g.qname] = g.label; });
+    const conceptByQn = {};
+    STATE.snMeta.concepts.forEach(c => { conceptByQn[c.qname] = c; });
+    const relByQn = {};
+    STATE.snMeta.relations.forEach(r => { relByQn[r.qname] = r; });
+
+    const cOpts = STATE.snMeta.concepts.map(c => `<option value="${esc(c.qname)}">${esc(c.label)} (${esc(c.qname)})</option>`).join('');
+    const rOpts = STATE.snMeta.relations.map(r => {
+      let hint = '';
+      if (r.same_group_only) {
+        hint = 'внутри одной группы';
+      } else {
+        const dom = (r.domain_groups || []).map(g => grpLabelByQn[g] || g).join('/') || 'любая';
+        const rng = (r.range_groups || []).map(g => grpLabelByQn[g] || g).join('/') || 'любая';
+        hint = `${dom} → ${rng}`;
+      }
+      return `<option value="${esc(r.qname)}">${esc(r.label)} (${esc(r.qname)}: ${esc(hint)})</option>`;
+    }).join('');
     openModal('Добавить связь в семантическую сеть', `
+      <div id="mr-error" style="display:none;padding:8px 10px;margin-bottom:8px;background:var(--danger-soft);border:1px solid #fecaca;border-radius:6px;color:#b91c1c;font-size:12px;"></div>
       <div class="field" style="margin-bottom:8px;"><label>От понятия</label><select id="mr-src">${cOpts}</select></div>
-      <div class="field" style="margin-bottom:8px;"><label>Отношение</label><select id="mr-rel">${rOpts}</select></div>
-      <div class="field" style="margin-bottom:10px;"><label>К понятию</label><select id="mr-dst">${cOpts}</select></div>
+      <div class="field" style="margin-bottom:8px;"><label>Отношение (допустимые группы)</label><select id="mr-rel">${rOpts}</select></div>
+      <div class="field" style="margin-bottom:10px;"><label>К понятию (отфильтровано по словарю отношений)</label><select id="mr-dst"></select></div>
       <div class="toolbar" style="justify-content:flex-end;">
         <button class="btn" onclick="closeModal()">Отмена</button>
         <button class="btn btn-primary" id="mr-save">Добавить</button>
       </div>
     `);
+    const srcSel = document.getElementById('mr-src');
+    const relSel = document.getElementById('mr-rel');
+    const dstSel = document.getElementById('mr-dst');
+    const saveRelBtn = document.getElementById('mr-save');
+    const relErrBox = document.getElementById('mr-error');
+
+    function formatRelOption(r) {
+      let hint = '';
+      if (r.same_group_only) {
+        hint = 'внутри одной группы';
+      } else {
+        const dom = (r.domain_groups || []).map(g => grpLabelByQn[g] || g).join('/') || 'любая';
+        const rng = (r.range_groups || []).map(g => grpLabelByQn[g] || g).join('/') || 'любая';
+        hint = `${dom} → ${rng}`;
+      }
+      return `<option value="${esc(r.qname)}">${esc(r.label)} (${esc(r.qname)}: ${esc(hint)})</option>`;
+    }
+
+    function updateRelationOptions() {
+      const src = conceptByQn[srcSel.value];
+      const allowedRels = STATE.snMeta.relations.filter(r => {
+        if (r.same_group_only) return true;
+        if (!r.domain_groups || !r.domain_groups.length) return true;
+        return src ? r.domain_groups.includes(src.group_qname) : true;
+      });
+      relSel.innerHTML = allowedRels.map(formatRelOption).join('');
+      if (relSel._cbRefresh) relSel._cbRefresh();
+      updateTargetOptions();
+    }
+
+    function updateTargetOptions() {
+      const src = conceptByQn[srcSel.value];
+      const rel = relByQn[relSel.value];
+      let candidates = STATE.snMeta.concepts.filter(c => c.qname !== srcSel.value);
+      if (rel) {
+        if (rel.same_group_only && src) {
+          candidates = candidates.filter(c => c.group_qname === src.group_qname);
+        } else if (rel.range_groups && rel.range_groups.length) {
+          const allowed = new Set(rel.range_groups);
+          candidates = candidates.filter(c => allowed.has(c.group_qname));
+        }
+      }
+      dstSel.innerHTML = candidates.map(c => `<option value="${esc(c.qname)}">${esc(c.label)} (${esc(c.qname)})</option>`).join('');
+      if (dstSel._cbRefresh) dstSel._cbRefresh();
+      const hasPair = Boolean(srcSel.value && relSel.value && candidates.length > 0);
+      saveRelBtn.disabled = !hasPair;
+      if (!hasPair) {
+        relErrBox.textContent = 'Нет допустимых целевых понятий для выбранной пары (источник + отношение).';
+        relErrBox.style.display = 'block';
+      } else {
+        relErrBox.style.display = 'none';
+      }
+    }
+    srcSel.onchange = updateRelationOptions;
+    relSel.onchange = updateTargetOptions;
+    updateRelationOptions();
+
     document.getElementById('mr-save').onclick = async () => {
+      const errBox = document.getElementById('mr-error');
+      errBox.style.display = 'none';
       try {
         const rep = await apiFetch('/api/sn/relation', {
           method: 'POST',
           body: JSON.stringify({
-            source_id: document.getElementById('mr-src').value,
-            relation_id: document.getElementById('mr-rel').value,
-            target_id: document.getElementById('mr-dst').value,
+            source_id: srcSel.value,
+            relation_id: relSel.value,
+            target_id: dstSel.value,
           }),
         });
         renderReport(rep);
-        closeModal();
-        if (rep.ok) { toast('Связь добавлена', 'success'); await refreshSNGraph(); }
-        else toast(rep.message, 'error');
-      } catch (err) { toast(err.message, 'error'); }
+        if (rep.ok) {
+          closeModal();
+          toast('Связь добавлена', 'success');
+          await refreshSNGraph();
+        } else {
+          errBox.textContent = rep.message || 'Операция отклонена';
+          errBox.style.display = 'block';
+        }
+      } catch (err) {
+        errBox.textContent = err.message;
+        errBox.style.display = 'block';
+      }
     };
   };
 
@@ -1573,13 +1870,25 @@ async function init() {
     openModal('Добавить фрейм-экземпляр', `
       <div class="field" style="margin-bottom:8px;"><label>ID экземпляра (например ex:Run_70k_Test)</label><input type="text" id="mi-id" value="ex:NewInstance" /></div>
       <div class="field" style="margin-bottom:8px;"><label>Класс</label><select id="mi-class">${clsOpts}</select></div>
-      <div class="field" style="margin-bottom:8px;"><label>Название</label><input type="text" id="mi-label" placeholder="Название экземпляра" /></div>
+      <div class="field" style="margin-bottom:8px;"><label>Название *</label><input type="text" id="mi-label" placeholder="Название экземпляра" /></div>
+      <div id="mi-shacl-hint" style="font-size:11px;color:var(--text-muted);margin-bottom:8px;padding:7px 9px;background:var(--surface-alt);border:1px solid var(--border);border-radius:6px;">
+        SHACL-подсказка: для <code>ex:SimulationRun</code> допустимы <code>finishedCount</code> (0..10 000 000), <code>activeAgentsPool</code> (1..200 000), <code>teleportsCount</code> (&ge;0). Невалидное значение будет отклонено сервером с отчётом SHACL.
+      </div>
       <div class="field" style="margin-bottom:10px;"><label>Слоты (JSON, например {"ex:finishedCount": 68500})</label><textarea id="mi-slots">{}</textarea></div>
       <div class="toolbar" style="justify-content:flex-end;">
         <button class="btn" onclick="closeModal()">Отмена</button>
         <button class="btn btn-primary" id="mi-save">Создать</button>
       </div>
     `);
+    const miId = document.getElementById('mi-id');
+    const miLbl = document.getElementById('mi-label');
+    const miSave = document.getElementById('mi-save');
+    function syncInstBtn() {
+      miSave.disabled = !(miId.value.trim() && miLbl.value.trim());
+    }
+    miId.oninput = syncInstBtn;
+    miLbl.oninput = syncInstBtn;
+    syncInstBtn();
     document.getElementById('mi-save').onclick = async () => {
       try {
         const slots = JSON.parse(document.getElementById('mi-slots').value || '{}');
@@ -1655,9 +1964,15 @@ async function init() {
     renderScenarioState();
   };
 
+  document.querySelectorAll('#sc-dialog-quick .chip').forEach(ch => {
+    ch.onclick = () => {
+      document.getElementById('sc-dialog-input').value = ch.dataset.quick || '';
+    };
+  });
+
   // Экран 4: события
   document.querySelectorAll('#rules-subtabs .subtab').forEach(btn => {
-    btn.onclick = () => setSubtab('rules-subtabs', btn.dataset.subtab, ['rules-tab-trace', 'rules-tab-backward', 'rules-tab-explain']);
+    btn.onclick = () => setSubtab('rules-subtabs', btn.dataset.subtab, ['rules-tab-card', 'rules-tab-trace', 'rules-tab-backward', 'rules-tab-explain']);
   });
 
   document.getElementById('btn-rules-forward').onclick = async () => {
@@ -1665,6 +1980,7 @@ async function init() {
       const res = await apiFetch('/api/rules/forward', { method: 'POST' });
       renderReport(res.report);
       await loadRulesScreen();
+      setSubtab('rules-subtabs', 'rules-trace', ['rules-tab-card', 'rules-tab-trace', 'rules-tab-backward', 'rules-tab-explain']);
       toast('Прямой вывод выполнен', 'success');
     } catch (err) { toast(err.message, 'error'); }
   };
@@ -1704,22 +2020,48 @@ async function init() {
     window.open('/api/rules/trace/export', '_blank');
   };
 
-  document.getElementById('btn-rules-new').onclick = () => {
-    openModal('Добавить / изменить продукционное правило', `
-      <div class="field" style="margin-bottom:8px;"><label>ID правила (например R99)</label><input type="text" id="mru-id" value="R99" /></div>
-      <div class="field" style="margin-bottom:8px;"><label>Заголовок</label><input type="text" id="mru-title" placeholder="Описание правила" /></div>
-      <div class="field" style="margin-bottom:8px;"><label>Область (scope, например ex:Scene3_CheckInvariants)</label><input type="text" id="mru-scope" value="ex:Scene3_CheckInvariants" /></div>
-      <div class="field" style="margin-bottom:8px;"><label>Предусловие</label><input type="text" id="mru-pre" value="Условие срабатывания" /></div>
-      <div class="field" style="margin-bottom:8px;"><label>Ядро (SPARQL Update)</label><textarea id="mru-core" class="code-area">PREFIX ex: &lt;http://example.org/traffic-core#&gt;
-INSERT { ?r ex:auditVerdict "Проверено правилом R99" . }
-WHERE { ?r a ex:SimulationRun . }</textarea></div>
-      <div class="field" style="margin-bottom:8px;"><label>Приоритет</label><input type="number" id="mru-prio" value="15" /></div>
+  function openRuleModal(rule = null) {
+    const defaultCore = `PREFIX ex: <http://traffic-core.bmstu.ru/kb#>
+INSERT { ?r ex:congestionLevel "high_detour" . }
+WHERE {
+  ?r a ex:SimulationRun ;
+     ex:detourRatio ?dr .
+  FILTER(?dr > 1.8)
+}`;
+    const preSuggestions = Array.from(new Set(
+      (STATE.rulesData.rules || []).map(r => r.precondition).filter(Boolean)
+    )).slice(0, 12);
+    const datalistOpts = preSuggestions.map(p => `<option value="${esc(p)}"></option>`).join('');
+
+    openModal(rule ? `Редактировать правило ${rule.id}` : 'Добавить / изменить продукционное правило', `
+      <div class="field" style="margin-bottom:8px;"><label>ID правила (например R35)</label><input type="text" id="mru-id" value="${esc(rule ? rule.id : 'R35')}" /></div>
+      <div class="field" style="margin-bottom:8px;"><label>Заголовок</label><input type="text" id="mru-title" value="${esc(rule ? rule.title : 'Диагностика избыточного объезда (detourRatio > 1.8)')}" placeholder="Краткое описание правила" /></div>
+      <div class="field" style="margin-bottom:8px;"><label>Область (scope, например ex:Scene3_CheckInvariants)</label><input type="text" id="mru-scope" value="${esc(rule ? rule.scope : 'ex:Scene3_CheckInvariants')}" /></div>
+      <div class="field" style="margin-bottom:8px;">
+        <label>Предусловие (P) — выберите типовое или введите своё</label>
+        <input type="text" id="mru-pre" list="mru-pre-list" value="${esc(rule ? rule.precondition : 'Прогон завершён и рассчитан коэффициент объезда (detourRatio)')}" />
+        <datalist id="mru-pre-list">${datalistOpts}</datalist>
+      </div>
+      <div class="field" style="margin-bottom:8px;"><label>Ядро (SPARQL Update)</label><textarea id="mru-core" class="code-area">${esc(rule ? rule.core : defaultCore)}</textarea></div>
+      <div class="field" style="margin-bottom:8px;"><label>Приоритет</label><input type="number" id="mru-prio" value="${esc(rule ? rule.priority : 15)}" /></div>
       <div class="toolbar" style="justify-content:flex-end;">
         <button class="btn" onclick="closeModal()">Отмена</button>
         <button class="btn btn-primary" id="mru-save">Сохранить правило</button>
       </div>
     `);
-    document.getElementById('mru-save').onclick = async () => {
+    const mruId = document.getElementById('mru-id');
+    const mruTitle = document.getElementById('mru-title');
+    const mruCore = document.getElementById('mru-core');
+    const mruSave = document.getElementById('mru-save');
+    function syncRuleBtn() {
+      mruSave.disabled = !(mruId.value.trim() && mruTitle.value.trim() && mruCore.value.trim());
+    }
+    mruId.oninput = syncRuleBtn;
+    mruTitle.oninput = syncRuleBtn;
+    mruCore.oninput = syncRuleBtn;
+    syncRuleBtn();
+
+    mruSave.onclick = async () => {
       try {
         const rep = await apiFetch('/api/rules/save', {
           method: 'POST',
@@ -1729,9 +2071,9 @@ WHERE { ?r a ex:SimulationRun . }</textarea></div>
             scope_id: document.getElementById('mru-scope').value.trim(),
             precondition: document.getElementById('mru-pre').value.trim(),
             core_sparql: document.getElementById('mru-core').value,
-            post_action: 'Обновить аудит',
+            post_action: rule ? (rule.post_action || 'Обновить аудит') : 'Обновить аудит',
             priority: parseInt(document.getElementById('mru-prio').value, 10) || 10,
-            source_id: '',
+            source_id: rule ? (rule.source || '') : '',
           }),
         });
         renderReport(rep);
@@ -1740,7 +2082,9 @@ WHERE { ?r a ex:SimulationRun . }</textarea></div>
         else toast(rep.message, 'error');
       } catch (err) { toast(err.message, 'error'); }
     };
-  };
+  }
+
+  document.getElementById('btn-rules-new').onclick = () => openRuleModal(null);
 
   // Первичная загрузка health + метаданных экрана 1 параллельно
   try {

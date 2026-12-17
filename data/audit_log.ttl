@@ -1,11 +1,11 @@
 @prefix ex: <http://traffic-core.bmstu.ru/kb#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
-ex:AuditEvent_20261215_231639_e8da57 a ex:AuditEvent ;
+ex:AuditEvent_20261216_231111_c96e96 a ex:AuditEvent ;
     ex:addedTriplesCount 0 ;
     ex:auditAction "reset_manual" ;
     ex:auditSummary "Ручные правки сброшены, восстановлено эталонных файлов: 5."@ru ;
-    ex:createdAt "2026-12-15T23:16:39.756810+00:00"^^xsd:dateTime ;
+    ex:createdAt "2026-12-16T23:11:11.481938+00:00"^^xsd:dateTime ;
     ex:modifiedBy "user" ;
-    ex:removedTriplesCount 0 .
+    ex:removedTriplesCount 51 .
 

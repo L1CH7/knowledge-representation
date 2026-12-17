@@ -47,18 +47,13 @@
             <div class="toolbar">
               <button class="btn btn-sm btn-primary" id="btn-sn-add-concept">+ Понятие</button>
               <button class="btn btn-sm" id="btn-sn-add-relation">+ Связь</button>
-              <button class="btn btn-sm" id="btn-sn-validate">Проверить сеть</button>
             </div>
           </div>
 
-          <div class="toolbar" style="margin-bottom: 10px;">
-            <div class="field" style="flex: 1 1 260px;">
+          <div class="toolbar" style="margin-bottom: 4px;">
+            <div class="field" style="flex: 1 1 320px;">
               <label for="sn-search">Поиск понятия</label>
               <input type="text" id="sn-search" placeholder="Введите название или qname (например, Вардроп, CCH, прогон)…" />
-            </div>
-            <div class="field" style="flex: 2 1 360px;">
-              <label>Группы понятий</label>
-              <div class="chip-group" id="sn-group-chips"></div>
             </div>
             <button class="btn btn-sm" id="btn-sn-reset-filters">↻ Сбросить фильтры</button>
           </div>
@@ -68,8 +63,10 @@
           <!-- Граф семантической сети -->
           <div class="graph-wrapper" id="sn-graph-wrapper">
             <div class="graph-toolbar">
-              <div class="graph-legend" id="sn-legend"></div>
+              <div class="chip-group" id="sn-group-chips" style="flex: 1 1 420px; align-items: center;"></div>
               <div class="toolbar">
+                <button class="btn btn-sm" id="sn-groups-all">✓ Все</button>
+                <button class="btn btn-sm" id="sn-groups-none">✕ Очистить</button>
                 <button class="btn btn-sm" id="sn-zoom-in">+</button>
                 <button class="btn btn-sm" id="sn-zoom-out">−</button>
                 <button class="btn btn-sm" id="sn-fit">Вписать</button>
@@ -122,19 +119,23 @@
             <div id="sn-tab-sparql" style="display: none;">
               <div class="field" style="margin-bottom: 8px;">
                 <label for="sn-sparql-query">SPARQL SELECT по semantic_net</label>
-                <textarea id="sn-sparql-query" class="code-area">PREFIX sn: &lt;http://example.org/traffic-core/sn#&gt;
+                <textarea id="sn-sparql-query" class="code-area">PREFIX sn: &lt;http://traffic-core.bmstu.ru/sn#&gt;
 PREFIX rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt;
-SELECT ?concept ?label ?group WHERE {
+SELECT ?concept ?label ?groupLabel WHERE {
   ?concept a sn:Concept ;
            rdfs:label ?label ;
            sn:inGroup ?group .
-} LIMIT 25</textarea>
+  ?group rdfs:label ?groupLabel .
+} ORDER BY ?groupLabel ?label LIMIT 25</textarea>
               </div>
               <button class="btn btn-primary btn-sm" id="btn-sn-run-sparql" style="margin-bottom: 10px;">Выполнить SPARQL</button>
               <div id="sn-sparql-result"></div>
             </div>
 
             <div id="sn-tab-val" style="display: none;">
+              <div class="toolbar" style="margin-bottom: 10px;">
+                <button class="btn btn-primary btn-sm" id="btn-sn-validate-tab">✓ Проверить сеть</button>
+              </div>
               <div id="sn-val-result" class="muted-empty">Нажмите «Проверить сеть», чтобы проверить ацикличность isA, домен/область отношений и связность.</div>
             </div>
           </div>
@@ -224,7 +225,7 @@ SELECT ?concept ?label ?group WHERE {
               <div id="frame-tab-sparql" style="display: none;">
                 <div class="field" style="margin-bottom: 8px;">
                   <label for="frame-sparql-query">SPARQL SELECT по frames</label>
-                  <textarea id="frame-sparql-query" class="code-area">PREFIX ex: &lt;http://example.org/traffic-core#&gt;
+                  <textarea id="frame-sparql-query" class="code-area">PREFIX ex: &lt;http://traffic-core.bmstu.ru/kb#&gt;
 PREFIX rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt;
 SELECT ?run ?label ?finished ?verdict WHERE {
   ?run a ex:SimulationRun ;
@@ -288,9 +289,15 @@ SELECT ?run ?label ?finished ?verdict WHERE {
           <div class="panel">
             <h3 class="panel-title" style="margin-bottom: 10px;">Текущее состояние и журнал шагов</h3>
             <div id="sc-dialog-box" style="display: none; margin-bottom: 12px; padding: 10px; background: var(--warning-soft); border: 1px solid #fde68a; border-radius: 8px;">
-              <div id="sc-dialog-prompt" style="font-weight: 600; margin-bottom: 6px;"></div>
+              <div id="sc-dialog-prompt" style="font-weight: 600; margin-bottom: 4px;"></div>
+              <div id="sc-dialog-hint" style="font-size: 11px; color: var(--text-muted); margin-bottom: 6px;">Введите текстовое пояснение/решение для слота сценария или выберите быстрый вариант ниже:</div>
+              <div class="chip-group" id="sc-dialog-quick" style="margin-bottom: 8px;">
+                <button class="chip" type="button" data-quick="Подтверждено: инварианты проверены">✓ Подтверждено</button>
+                <button class="chip" type="button" data-quick="Требуется повторный прогон с PIBT">↻ Повторный прогон</button>
+                <button class="chip" type="button" data-quick="Принято с замечаниями">▲ С замечаниями</button>
+              </div>
               <div class="toolbar">
-                <input type="text" id="sc-dialog-input" placeholder="Введите ответ для слота сценария…" style="flex: 1;" />
+                <input type="text" id="sc-dialog-input" placeholder="Например: Инварианты проверены, замечаний нет…" style="flex: 1;" />
                 <button class="btn btn-primary btn-sm" id="btn-sc-dialog-submit">Ответить и шагнуть</button>
               </div>
             </div>
@@ -326,12 +333,17 @@ SELECT ?run ?label ?finished ?verdict WHERE {
 
           <div class="panel">
             <div class="subtabs" id="rules-subtabs">
-              <button class="subtab active" data-subtab="rules-trace">Трасса вывода</button>
+              <button class="subtab active" data-subtab="rules-card">Карточка правила</button>
+              <button class="subtab" data-subtab="rules-trace">Трасса вывода</button>
               <button class="subtab" data-subtab="rules-backward">Обратный вывод</button>
               <button class="subtab" data-subtab="rules-explain">Объяснение факта</button>
             </div>
 
-            <div id="rules-tab-trace">
+            <div id="rules-tab-card">
+              <div id="rules-card-box" class="muted-empty">Кликните по любому правилу слева, чтобы увидеть его полную структуру (Q, P, N, приоритет, источник, SPARQL Update) и отредактировать.</div>
+            </div>
+
+            <div id="rules-tab-trace" style="display: none;">
               <div id="rules-trace-box" class="muted-empty">Нажмите «Запустить прямой вывод», чтобы увидеть сработавшие правила, конфликты и выведенные заключения.</div>
             </div>
 

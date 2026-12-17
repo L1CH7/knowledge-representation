@@ -421,7 +421,7 @@ async def api_sn_add_concept(req: SNAddConceptRequest) -> dict[str, Any]:
     def _work() -> dict[str, Any]:
         ctrl = _get_ctrl_sync()
         rels = [(r[0], r[1]) for r in req.relations if len(r) == 2]
-        return ctrl.add_concept_and_relations(
+        res = ctrl.add_concept_and_relations(
             concept_id=req.concept_id,
             label=req.label,
             group_id=req.group_id,
@@ -429,6 +429,9 @@ async def api_sn_add_concept(req: SNAddConceptRequest) -> dict[str, Any]:
             properties=req.properties,
             relations=rels,
         )
+        if res.get("ok"):
+            _invalidate_cache()
+        return res
 
     return await _run_sync(_work, timeout=WRITE_TIMEOUT)
 
@@ -437,7 +440,10 @@ async def api_sn_add_concept(req: SNAddConceptRequest) -> dict[str, Any]:
 async def api_sn_add_relation(req: SNAddRelationRequest) -> dict[str, Any]:
     def _work() -> dict[str, Any]:
         ctrl = _get_ctrl_sync()
-        return ctrl.add_semantic_relation(req.source_id, req.relation_id, req.target_id)
+        res = ctrl.add_semantic_relation(req.source_id, req.relation_id, req.target_id)
+        if res.get("ok"):
+            _invalidate_cache()
+        return res
 
     return await _run_sync(_work, timeout=WRITE_TIMEOUT)
 
